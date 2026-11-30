@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>목업 · 이 장을 더 디테일하게 구성</title>
+<style>
+  :root{--bg:#f6f6f3;--surface:#fff;--line:#e3e2dc;--line-strong:#cfcdc6;--ink:#1b1b1f;--muted:#5f5e66;--faint:#8a8893;--chip:#efeee9;--panel:#f4f3ef;--accent:#2f55d4;--accent-ink:#1e3a9e;--accent-soft:#e8edfc;--accent-softer:#f5f7fe;--accent-line:#d5defa;--accent-mid:#6d86e0;--accent-light:#a9b8ee;--warn:#9a3412;--warn-main:#c2410c;--warn-bg:#fff8f3;--warn-line:#f6d5c2;--ok:#15803d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Noto Sans KR",system-ui,sans-serif}
+  button{font:inherit;cursor:pointer}
+  .top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .top b{font-size:15px}
+  .note{margin-left:auto;font-size:12px;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:2px 8px}
+  .wrap{display:grid;grid-template-columns:1fr 340px;height:calc(100vh - 49px)}
+  .main{overflow:auto;padding:14px 16px}
+  .side{border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:14px}
+  .bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--surface)}
+  .seg button{border:0;background:none;padding:5px 12px;color:var(--muted)}
+  .seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+  .btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:6px 10px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+  .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted)}
+  .chip.ai{background:var(--accent-soft);color:var(--accent-ink)}
+  .muted{color:var(--muted)} .faint{color:var(--faint)} .s12{font-size:12px} .s11{font-size:11px}
+  /* 카드 보기 */
+  .cols{display:grid;grid-template-columns:repeat(3,minmax(230px,1fr));gap:12px}
+  .col{background:var(--panel);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .col h3{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--muted)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .card.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .card .t{font-weight:500}
+  .tb{display:flex;align-items:center;gap:6px}.tb i{flex:1;height:6px;background:var(--chip);border-radius:9px;overflow:hidden}.tb i span{display:block;height:100%;border-radius:9px}
+  .detailtoggle{display:flex;align-items:center;gap:6px;border:0;background:var(--accent-softer);border:1px solid var(--accent-line);color:var(--accent-ink);border-radius:7px;padding:3px 8px;font-size:12px;width:100%}
+  .subs{display:flex;flex-direction:column;gap:6px;margin-left:10px;padding-left:10px;border-left:2px solid var(--accent-light)}
+  .sub{background:var(--accent-softer);border:1px solid var(--accent-line);border-radius:8px;padding:7px 9px}
+  .sub .t{font-weight:500;font-size:12.5px}
+  .sub .focus{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  /* 트리 보기 */
+  .tree{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .row{display:grid;grid-template-columns:1fr 110px 120px 90px;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line)}
+  .row.head{background:var(--panel);font-size:12px;color:var(--muted);font-weight:500}
+  .row.act{background:#fafaf8;font-weight:500;color:var(--muted);font-size:12px}
+  .row.sel{background:var(--accent-softer)}
+  .row .name{display:flex;align-items:center;gap:6px;min-width:0}
+  .row .name .tw{width:16px;color:var(--faint);border:0;background:none;padding:0}
+  .row .name .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row.l2 .name{padding-left:26px;position:relative}
+  .row.l2 .name::before{content:"";position:absolute;left:13px;top:-8px;bottom:50%;width:9px;border-left:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+  /* 우측 */
+  .side h4{margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:500}
+  .field{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+  .field .v{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--surface)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .box{border:1px solid var(--accent-line);background:var(--accent-softer);border-radius:10px;padding:10px;margin:10px 0}
+  .actions{display:flex;flex-wrap:wrap;gap:6px}
+  .new{position:relative}
+  .new::after{content:"NEW";position:absolute;top:-7px;right:-6px;background:var(--warn-main);color:#fff;font-size:9px;border-radius:4px;padding:0 4px}
+  /* 대화상자 */
+  .dim{position:fixed;inset:0;background:#1b1b1f66;display:none;align-items:center;justify-content:center;padding:16px}
+  .dim.on{display:flex}
+  .dlg{background:var(--surface);border-radius:14px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:18px;box-shadow:0 20px 50px #0003}
+  .dlg h2{margin:0 0 2px;font-size:16px}
+  .steps{display:flex;gap:6px;margin:10px 0 14px}.steps span{flex:1;height:4px;border-radius:9px;background:var(--chip)}.steps span.on{background:var(--accent)}
+  .opt{display:flex;flex-wrap:wrap;gap:6px}
+  .opt label{border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;font-size:12px;display:flex;gap:5px;align-items:center}
+  textarea{width:100%;border:1px solid var(--line-strong);border-radius:8px;padding:8px;font:inherit;min-height:56px}
+  .lock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .lock div{border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+  .preview{display:flex;flex-direction:column;gap:8px}
+  .pv{border:2px dashed var(--accent-mid);background:var(--accent-softer);border-radius:10px;padding:9px 11px}
+  .diff{font-size:11.5px;margin-top:4px}.diff del{color:var(--faint)}.diff ins{text-decoration:none;color:var(--accent-ink);font-weight:500}
+  .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .hide{display:none!important}
+  @media (max-width:820px){.wrap{grid-template-columns:1fr;height:auto}.side{border-left:0;border-top:1px solid var(--line)}.cols{grid-template-columns:1fr}.row{grid-template-columns:1fr 70px 60px}.row>:nth-child(3){display:none}.lock{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>달의 궁</b><span class="muted s12">· 플롯보드</span>
+  <span class="note">목업 · 동작은 가짜 데이터</span>
+</div>
+
+<div class="wrap">
+  <main class="main">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="보기 방식">
+        <button id="vCard" aria-pressed="true">카드</button>
+        <button id="vTree" aria-pressed="false">트리</button>
+      </div>
+      <span class="muted s12">세분화된 장 2개 · 씬 7개</span>
+      <span style="margin-left:auto" class="s12 muted"><label><input type="checkbox" id="expAll" checked> 씬 모두 펼치기</label></span>
+    </div>
+
+    <!-- 카드 보기 -->
+    <section id="cardView" class="cols">
+      <div class="col"><h3>1막 · 발단</h3>
+        <div class="card active">
+          <div class="s12 muted" style="display:flex;gap:6px;align-items:center">1장 <span class="chip">촉발 사건</span><span class="chip ai" style="margin-left:auto">세분화 4</span></div>
+          <div class="t">달빛 아래의 소녀</div>
+          <div class="s12 muted">왕궁 밖 시장에서 서하가 수상한 문양을 목격한다.</div>
+          <div class="tb"><i><span style="width:40%;background:var(--accent-light)"></span></i><span class="s11 muted">4</span></div>
+          <button class="detailtoggle" data-t="s1">▾ 씬 4개</button>
+          <div class="subs" id="s1">
+            <div class="sub"><div class="s11 muted">1장 · 씬 1</div><div class="t">새벽 시장의 소음</div><div class="focus"><span class="chip">주변 서술</span></div></div>
+            <div class="sub"><div class="s11 muted">1장 · 씬 2</div><div class="t">서하의 망설임</div><div class="focus"><span class="chip">심리</span></div></div>
+            <div class="sub"><div class="s11 muted">1장 · 씬 3</div><div class="t">벽에 새겨진 문양</div><div class="focus"><span class="chip">서사</span><span class="chip">긴장 +1</span></div></div>
+            <div class="sub"><div class="s11 muted">1장 · 씬 4</div><div class="t">뒤따르는 발소리</div><div class="focus"><span class="chip">심리</span><span class="chip">서사</span></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="s12 muted">2장 <span class="chip">설정</span></div>
+          <div class="t">궁의 소문</div>
+          <div class="tb"><i><span style="width:30%;background:var(--accent-light)"></span></i><span class="s11 muted">3</span></div>
+        </div>
+      </div>
+      <div class="col"><h3>2막 · 전개</h3>
+        <div class="card">
+          <div class="s12 muted">3장 <span class="chip">결심</span></div>
+          <div class="t">문양의 의미</div>
+          <div class="tb"><i><span style="width:50%;background:var(--accent)"></span></i><span class="s11 muted">5</span></div>
+        </div>
+        <div class="card">
+          <div class="s12 muted" style="display:flex;gap:6px;align-items:center">4장 <span class="chip">중간점</span><span class="chip ai" style="margin-left:auto">세분화 3</span></div>
+          <div class="t">궁 잠입</div>
+          <div class="tb"><i><span style="width:80%;background:var(--warn-main)"></span></i><span class="s11 muted">8</span></div>
+          <button class="detailtoggle" data-t="s4">▾ 씬 3개</button>
+          <div class="subs" id="s4">
+            <div class="sub"><div class="s11 muted">4장 · 씬 1</div><div class="t">담장 너머의 정적</div></div>
+            <div class="sub"><div class="s11 muted">4장 · 씬 2</div><div class="t">숨죽인 회랑</div></div>
+            <div class="sub"><div class="s11 muted">4장 · 씬 3</div><div class="t">들켜버린 그림자</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col"><h3>3막 · 결말</h3>
+        <div class="card"><div class="s12 muted">5장 <span class="chip">절정</span></div><div class="t">달의 의식</div><div class="tb"><i><span style="width:90%;background:var(--warn-main)"></span></i><span class="s11 muted">9</span></div></div>
+        <div class="card"><div class="s12 muted">6장 <span class="chip">해소</span></div><div class="t">새벽</div><div class="tb"><i><span style="width:20%;background:var(--accent-light)"></span></i><span class="s11 muted">2</span></div></div>
+      </div>
+    </section>
+
+    <!-- 트리 보기 -->
+    <section id="treeView" class="tree hide" role="tree" aria-label="장 구조">
+      <div class="row head"><span>장 / 씬</span><span>비트</span><span>긴장도</span><span>초점</span></div>
+      <div class="row act"><span>▸ 1막 · 발단</span><span></span><span></span><span></span></div>
+      <div class="row sel" role="treeitem" aria-expanded="true"><span class="name"><button class="tw" data-g="g1">▾</button><b>1장</b><span class="ttl">달빛 아래의 소녀</span></span><span class="chip">촉발 사건</span><span class="tb"><i><span style="width:40%;background:var(--accent-light)"></span></i><span class="s11">4</span></span><span class="s11 muted">씬 4</span></div>
+      <div class="g1">
+        <div class="row l2"><span class="name"><span class="s11 muted">1-1</span><span class="ttl">새벽 시장의 소음</span></span><span class="s11 muted">촉발 사건</span><span class="tb"><i><span style="width:30%;background:var(--accent-light)"></span></i><span class="s11">3</span></span><span class="chip">주변</span></div>
+        <div class="row l2"><span class="name"><span class="s11 muted">1-2</span><span class="ttl">서하의 망설임</span></span><span class="s11 muted">촉발 사건</span><span class="tb"><i><span style="width:30%;background:var(--accent-light)"></span></i><span class="s11">3</span></span><span class="chip">심리</span></div>
+        <div class="row l2"><span class="name"><span class="s11 muted">1-3</span><span class="ttl">벽에 새겨진 문양</span></span><span class="s11 muted">촉발 사건</span><span class="tb"><i><span style="width:50%;background:var(--accent)"></span></i><span class="s11">5</span></span><span class="chip">서사</span></div>
+        <div class="row l2"><span class="name"><span class="s11 muted">1-4</span><span class="ttl">뒤따르는 발소리</span></span><span class="s11 muted">촉발 사건</span><span class="tb"><i><span style="width:40%;background:var(--accent-light)"></span></i><span class="s11">4</span></span><span class="chip">심리</span></div>
+      </div>
+      <div class="row"><span class="name"><span class="tw"></span><b>2장</b><span class="ttl">궁의 소문</span></span><span class="chip">설정</span><span class="tb"><i><span style="width:30%;background:var(--accent-light)"></span></i><span class="s11">3</span></span><span></span></div>
+      <div class="row act"><span>▸ 2막 · 전개</span><span></span><span></span><span></span></div>
+      <div class="row"><span class="name"><span class="tw"></span><b>3장</b><span class="ttl">문양의 의미</span></span><span class="chip">결심</span><span class="tb"><i><span style="width:50%;background:var(--accent)"></span></i><span class="s11">5</span></span><span></span></div>
+      <div class="row"><span class="name"><button class="tw" data-g="g4">▾</button><b>4장</b><span class="ttl">궁 잠입</span></span><span class="chip">중간점</span><span class="tb"><i><span style="width:80%;background:var(--warn-main)"></span></i><span class="s11">8</span></span><span class="s11 muted">씬 3</span></div>
+      <div class="g4">
+        <div class="row l2"><span class="name"><span class="s11 muted">4-1</span><span class="ttl">담장 너머의 정적</span></span><span class="s11 muted">중간점</span><span class="tb"><i><span style="width:70%;background:var(--accent)"></span></i><span class="s11">7</span></span><span class="chip">주변</span></div>
+        <div class="row l2"><span class="name"><span class="s11 muted">4-2</span><span class="ttl">숨죽인 회랑</span></span><span class="s11 muted">중간점</span><span class="tb"><i><span style="width:80%;background:var(--warn-main)"></span></i><span class="s11">8</span></span><span class="chip">심리</span></div>
+        <div class="row l2"><span class="name"><span class="s11 muted">4-3</span><span class="ttl">들켜버린 그림자</span></span><span class="s11 muted">중간점</span><span class="tb"><i><span style="width:90%;background:var(--warn-main)"></span></i><span class="s11">9</span></span><span class="chip">서사</span></div>
+      </div>
+      <div class="row act"><span>▸ 3막 · 결말</span><span></span><span></span><span></span></div>
+      <div class="row"><span class="name"><span class="tw"></span><b>5장</b><span class="ttl">달의 의식</span></span><span class="chip">절정</span><span class="tb"><i><span style="width:90%;background:var(--warn-main)"></span></i><span class="s11">9</span></span><span></span></div>
+      <div class="row"><span class="name"><span class="tw"></span><b>6장</b><span class="ttl">새벽</span></span><span class="chip">해소</span><span class="tb"><i><span style="width:20%;background:var(--accent-light)"></span></i><span class="s11">2</span></span><span></span></div>
+    </section>
+  </main>
+
+  <!-- 우측 장 상세 -->
+  <aside class="side">
+    <div class="s12 muted">1장 · 1막 발단 · AI 구성</div>
+    <div class="field"><h4>제목</h4><div class="v">달빛 아래의 소녀</div></div>
+    <div class="field"><h4>요약</h4><div class="v">왕궁 밖 시장에서 서하가 수상한 문양을 목격한다.</div></div>
+    <div class="grid2"><div class="field"><h4>비트</h4><div class="v">촉발 사건</div></div><div class="field"><h4>목적</h4><div class="v">사건 제시</div></div></div>
+    <div class="field"><h4>긴장도 4</h4><input type="range" min="0" max="10" value="4" style="accent-color:var(--accent)"></div>
+
+    <div class="box">
+      <div style="display:flex;align-items:center;gap:6px"><b class="s12" style="color:var(--accent-ink)">씬 4개</b><span class="s11 faint">· 이 장에 속함</span><button class="btn ghost s12" style="margin-left:auto;padding:2px 6px">다시 구성</button></div>
+      <ol class="s12" style="margin:6px 0 0;padding-left:18px">
+        <li>새벽 시장의 소음</li><li>서하의 망설임</li><li>벽에 새겨진 문양</li><li>뒤따르는 발소리</li>
+      </ol>
+      <div class="s11 muted" style="margin-top:6px">장 순서를 옮기면 씬도 함께 움직입니다.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn">✦ 이 장 AI 재제안</button>
+      <button class="btn primary new" id="openDlg">이 장을 더 디테일하게 구성</button>
+      <button class="btn">이 장을 새 작품으로 확장</button>
+      <button class="btn ghost" style="color:var(--warn)">삭제</button>
+    </div>
+  </aside>
+</div>
+
+<!-- 대화상자 -->
+<div class="dim" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="dlg">
+    <h2 id="dlgT">이 장을 더 디테일하게 구성</h2>
+    <div class="s12 muted">1장 「달빛 아래의 소녀」를 씬으로 나눕니다. 같은 작품 안에 남고, 장의 구조는 유지됩니다.</div>
+    <div class="steps"><span class="on" id="st1"></span><span id="st2"></span></div>
+
+    <div id="p1">
+      <div class="field"><h4>보강할 요소</h4>
+        <div class="opt"><label><input type="checkbox" checked> 인물 심리 묘사</label><label><input type="checkbox" checked> 주변·배경 서술</label><label><input type="checkbox" checked> 서사(사건 연결)</label><label><input type="checkbox"> 대사·관계</label></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><h4>씬 수</h4><div class="opt"><label><input type="radio" name="n" checked> AI가 정함</label><label><input type="radio" name="n"> 3</label><label><input type="radio" name="n"> 4</label><label><input type="radio" name="n"> 5</label></div></div>
+        <div class="field"><h4>구조 변경 허용</h4><div class="opt"><label><input type="radio" name="d" checked> 최소</label><label><input type="radio" name="d"> 약간</label></div><span class="s11 faint">최소: 비트·목적 유지, 긴장도 ±1까지</span></div>
+      </div>
+      <div class="field"><h4>그대로 두는 것</h4>
+        <div class="lock s12"><div>🔒 장 제목·요약</div><div>🔒 비트 · 촉발 사건</div><div>🔒 등장 인물 · 서하 외 2</div></div>
+      </div>
+      <div class="field"><h4>지시문 (선택)</h4><textarea placeholder="예: 서하의 두려움을 시장의 소리로 드러내 주세요"></textarea></div>
+      <div class="foot"><button class="btn ghost" data-close>취소</button><button class="btn primary" id="go">✦ 씬 제안 받기</button></div>
+    </div>
+
+    <div id="p2" class="hide">
+      <div class="s12 muted" style="margin-bottom:8px">AI 제안 · 채택 전까지 작품에 반영되지 않습니다.</div>
+      <div class="preview">
+        <div class="pv"><div class="s11 muted">1장 · 씬 1 <span class="chip">주변 서술</span></div><b>새벽 시장의 소음</b><div class="s12 muted">비린 생선 냄새와 상인들의 호객 소리 속, 서하가 약초 꾸러미를 받는다.</div></div>
+        <div class="pv"><div class="s11 muted">1장 · 씬 2 <span class="chip">심리</span></div><b>서하의 망설임</b><div class="s12 muted">궁 쪽 골목을 보며 아버지의 경고를 떠올린다. 갈지 말지 머뭇거린다.</div></div>
+        <div class="pv"><div class="s11 muted">1장 · 씬 3 <span class="chip">서사</span></div><b>벽에 새겨진 문양</b><div class="s12 muted">무너진 담벼락에서 어머니의 목걸이와 같은 문양을 발견한다.</div>
+          <div class="diff">긴장도 <del>4</del> → <ins>5</ins> · 비트·목적 변경 없음</div></div>
+        <div class="pv"><div class="s11 muted">1장 · 씬 4 <span class="chip">심리</span><span class="chip">서사</span></div><b>뒤따르는 발소리</b><div class="s12 muted">돌아서는 순간 누군가 따라붙는다. 2장 「궁의 소문」으로 이어진다.</div></div>
+      </div>
+      <div class="foot"><button class="btn ghost" id="back">← 조건 수정</button><button class="btn">다시 제안</button><button class="btn primary" data-close>모두 채택</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+  const setView=v=>{$('#cardView').classList.toggle('hide',v!=='card');$('#treeView').classList.toggle('hide',v!=='tree');$('#vCard').setAttribute('aria-pressed',v==='card');$('#vTree').setAttribute('aria-pressed',v==='tree')};
+  $('#vCard').onclick=()=>setView('card');$('#vTree').onclick=()=>setView('tree');
+  $$('.detailtoggle').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.t);el.classList.toggle('hide');b.textContent=(el.classList.contains('hide')?'▸':'▾')+b.textContent.slice(1)});
+  $$('.tw[data-g]').forEach(b=>b.onclick=()=>{const g=document.querySelector('.'+b.dataset.g);g.classList.toggle('hide');b.textContent=g.classList.contains('hide')?'▸':'▾'});
+  $('#expAll').onchange=e=>{const on=e.target.checked;$$('.subs').forEach(x=>x.classList.toggle('hide',!on));$$('.g1,.g4').forEach(x=>x.classList.toggle('hide',!on));$$('.detailtoggle').forEach(b=>b.textContent=(on?'▾':'▸')+b.textContent.slice(1));$$('.tw[data-g]').forEach(b=>b.textContent=on?'▾':'▸')};
+  const step=n=>{$('#p1').classList.toggle('hide',n!==1);$('#p2').classList.toggle('hide',n!==2);$('#st2').classList.toggle('on',n===2)};
+  $('#openDlg').onclick=()=>{step(1);$('#dlg').classList.add('on')};
+  $('#go').onclick=()=>step(2);$('#back').onclick=()=>step(1);
+  $$('[data-close]').forEach(b=>b.onclick=()=>$('#dlg').classList.remove('on'));
+</script>
+</body>
+</html>

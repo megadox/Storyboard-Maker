@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "storyboard-mock",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-mock.mjs",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "storyboard-mock-start",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/start-mock.mjs",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
+    }
+  ]
+}

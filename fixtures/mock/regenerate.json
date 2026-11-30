@@ -1,0 +1,34 @@
+{
+  "suggestions": [
+    {
+      "kind": "chapter_add",
+      "targetId": null,
+      "afterChapterId": "{{TARGET_ID}}",
+      "rationale": "이건과 한도윤의 비밀 동맹이 9장에 드러나기 전에, 이 장 뒤에 복선 씬을 넣으면 반전이 설득력을 얻습니다.",
+      "evidence": "오라버니는 그날 밤 궁에 없었다",
+      "chapter": {
+        "title": "오라버니의 그림자",
+        "summary": "이건의 배신을 암시하는 복선 씬.",
+        "purpose": "반전 복선",
+        "beat": "복선",
+        "tension": 6
+      },
+      "character": null
+    },
+    {
+      "kind": "chapter_update",
+      "targetId": "{{TARGET_ID}}",
+      "afterChapterId": null,
+      "rationale": "이 장의 긴장도를 높여 다음 반전으로 이어지게 합니다.",
+      "evidence": "",
+      "chapter": {
+        "title": "궁 잠입 — 들킬 뻔한 밤",
+        "summary": "사절단에 섞여 왕도로 돌아오지만, 이건과 스치듯 마주친다.",
+        "purpose": "위기와 복선",
+        "beat": "대립 시작",
+        "tension": 6
+      },
+      "character": null
+    }
+  ]
+}

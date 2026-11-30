@@ -1,0 +1,121 @@
+{
+  "relationships": [
+    {
+      "sourceKey": "c1",
+      "targetKey": "c2",
+      "type": "ally",
+      "label": "동맹→연정",
+      "direction": "both",
+      "strength": 5,
+      "note": "서로를 이용하다 연정으로",
+      "evidence": "두 사람은 서로를 이용하기 위해 손을 잡지만",
+      "validFrom": 3,
+      "validTo": null,
+      "hidden": false
+    },
+    {
+      "sourceKey": "c1",
+      "targetKey": "c3",
+      "type": "enemy",
+      "label": "원수",
+      "direction": "both",
+      "strength": 5,
+      "note": "가문을 몰락시킨 원수",
+      "evidence": "왕위를 찬탈한 섭정",
+      "validFrom": 1,
+      "validTo": null,
+      "hidden": false
+    },
+    {
+      "sourceKey": "c4",
+      "targetKey": "c1",
+      "type": "mentor",
+      "label": "보호·스승",
+      "direction": "one",
+      "strength": 4,
+      "note": "유모이자 스승",
+      "evidence": "유모 소월의 손에 이끌려 살아남는다",
+      "validFrom": 1,
+      "validTo": null,
+      "hidden": false
+    },
+    {
+      "sourceKey": "c1",
+      "targetKey": "c5",
+      "type": "family",
+      "label": "남매",
+      "direction": "both",
+      "strength": 3,
+      "note": "",
+      "evidence": "오라버니 이건",
+      "validFrom": 1,
+      "validTo": null,
+      "hidden": false
+    },
+    {
+      "sourceKey": "c5",
+      "targetKey": "c3",
+      "type": "secret",
+      "label": "비밀 동맹",
+      "direction": "both",
+      "strength": 4,
+      "note": "9장에 드러남",
+      "evidence": "섭정의 편에 서 있다",
+      "validFrom": 9,
+      "validTo": null,
+      "hidden": true
+    },
+    {
+      "sourceKey": "c2",
+      "targetKey": "c6",
+      "type": "ally",
+      "label": "충성·의심",
+      "direction": "one",
+      "strength": 3,
+      "note": "",
+      "evidence": "자국 황제를 의심하고 있다",
+      "validFrom": 1,
+      "validTo": null,
+      "hidden": false
+    },
+    {
+      "sourceKey": "c6",
+      "targetKey": "c3",
+      "type": "secret",
+      "label": "밀약",
+      "direction": "both",
+      "strength": 4,
+      "note": "",
+      "evidence": "섭정과 밀약을 맺은",
+      "validFrom": null,
+      "validTo": null,
+      "hidden": true
+    },
+    {
+      "sourceKey": "c7",
+      "targetKey": "c7",
+      "type": "other",
+      "label": "자기 관계",
+      "direction": "both",
+      "strength": 1,
+      "note": "검증 단계에서 제거됨",
+      "evidence": "",
+      "validFrom": null,
+      "validTo": null,
+      "hidden": false
+    },
+    {
+      "sourceKey": "c1",
+      "targetKey": "c99",
+      "type": "other",
+      "label": "없는 인물",
+      "direction": "both",
+      "strength": 1,
+      "note": "검증 단계에서 제거됨",
+      "evidence": "",
+      "validFrom": null,
+      "validTo": null,
+      "hidden": false
+    }
+  ]
+}

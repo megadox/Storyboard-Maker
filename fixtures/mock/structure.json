@@ -1,0 +1,608 @@
+{
+  "candidates": [
+    {
+      "templateType": "threeAct",
+      "title": "3막 구조",
+      "reason": "복수극은 2막 중반 반전(이건의 배신)이 핵심이라, 대립 구간이 긴 3막 구조가 잘 맞습니다.",
+      "recommended": true,
+      "acts": [
+        {
+          "index": 0,
+          "name": "1막 발단",
+          "ratio": 25
+        },
+        {
+          "index": 1,
+          "name": "2막 대립",
+          "ratio": 50
+        },
+        {
+          "index": 2,
+          "name": "3막 해결",
+          "ratio": 25
+        }
+      ],
+      "chapters": [
+        {
+          "actIndex": 0,
+          "title": "몰락의 밤",
+          "summary": "소월이 이연을 데리고 궁을 빠져나간다.",
+          "purpose": "세계와 상처를 보여준다",
+          "beat": "촉발 사건",
+          "tension": 2,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c4",
+            "c3"
+          ],
+          "eventKeys": [
+            "e1",
+            "e2"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 0,
+          "title": "7년 뒤, 국경 마을",
+          "summary": "이연은 신분을 숨긴 채 복수를 준비한다.",
+          "purpose": "주인공의 목표 제시",
+          "beat": "설정",
+          "tension": 4,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c4"
+          ],
+          "eventKeys": [
+            "e3"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 0,
+          "title": "적국 장수와의 거래",
+          "summary": "무혁과 서로를 이용하기로 손잡는다.",
+          "purpose": "2막으로 넘어가는 선택",
+          "beat": "1막 전환점",
+          "tension": 5,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [
+            "e4"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "궁 잠입",
+          "summary": "무혁의 사절단에 섞여 왕도로 돌아온다.",
+          "purpose": "적진으로 들어간다",
+          "beat": "대립 시작",
+          "tension": 4,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [
+            "e5"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "흔들리는 동맹",
+          "summary": "황제의 밀약 사실을 무혁이 알게 된다.",
+          "purpose": "동맹에 균열",
+          "beat": "시련",
+          "tension": 6,
+          "povKey": "c2",
+          "characterKeys": [
+            "c2",
+            "c6",
+            "c3"
+          ],
+          "eventKeys": [
+            "e6"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "가면의 연회",
+          "summary": "이연이 섭정의 연회에서 정체를 숨긴 채 섭정을 마주한다.",
+          "purpose": "적대자와의 첫 대면",
+          "beat": "시련",
+          "tension": 5,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c3",
+            "c2"
+          ],
+          "eventKeys": [],
+          "proposed": true
+        },
+        {
+          "actIndex": 1,
+          "title": "연정과 의심",
+          "summary": "동맹이 연정으로 바뀐다.",
+          "purpose": "관계의 전환",
+          "beat": "중간점",
+          "tension": 7,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2",
+            "c4"
+          ],
+          "eventKeys": [],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "소월의 비밀",
+          "summary": "소월이 숨겨 온 몰락의 밤의 진실을 털어놓는다.",
+          "purpose": "과거의 진실",
+          "beat": "시련",
+          "tension": 8,
+          "povKey": "c4",
+          "characterKeys": [
+            "c1",
+            "c4"
+          ],
+          "eventKeys": [],
+          "proposed": true
+        },
+        {
+          "actIndex": 1,
+          "title": "이건의 배신",
+          "summary": "오라버니가 섭정의 편임이 드러난다.",
+          "purpose": "모든 것을 뒤집는 반전",
+          "beat": "2막 반전",
+          "tension": 9,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c5",
+            "c3"
+          ],
+          "eventKeys": [
+            "e7"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "모든 것을 잃은 밤",
+          "summary": "이연은 무혁마저 의심하게 된다.",
+          "purpose": "가장 낮은 지점",
+          "beat": "절망의 순간",
+          "tension": 7,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "섭정과의 결전",
+          "summary": "즉위식 날, 이연이 정체를 드러낸다.",
+          "purpose": "최종 대결",
+          "beat": "클라이맥스",
+          "tension": 10,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c3",
+            "c2",
+            "c5"
+          ],
+          "eventKeys": [
+            "e8"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "왕의 자리",
+          "summary": "복수를 넘어 책임을 선택한다.",
+          "purpose": "주제의 완성",
+          "beat": "결말",
+          "tension": 4,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [
+            "e9"
+          ],
+          "proposed": false
+        }
+      ]
+    },
+    {
+      "templateType": "heroJourney",
+      "title": "영웅의 여정",
+      "reason": "이연의 내면 성장을 더 강조하고 싶을 때. 12단계라 장 수가 늘어납니다.",
+      "recommended": false,
+      "acts": [
+        {
+          "index": 0,
+          "name": "출발",
+          "ratio": 33
+        },
+        {
+          "index": 1,
+          "name": "입문",
+          "ratio": 42
+        },
+        {
+          "index": 2,
+          "name": "귀환",
+          "ratio": 25
+        }
+      ],
+      "chapters": [
+        {
+          "actIndex": 0,
+          "title": "일상 세계",
+          "summary": "국경 마을에서 숨어 사는 이연.",
+          "purpose": "",
+          "beat": "일상 세계",
+          "tension": 2,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c4"
+          ],
+          "eventKeys": [
+            "e3"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 0,
+          "title": "모험의 부름",
+          "summary": "무혁이 이연의 정체를 알아챈다.",
+          "purpose": "",
+          "beat": "모험의 부름",
+          "tension": 4,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [
+            "e4"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 0,
+          "title": "거부",
+          "summary": "이연은 무혁을 믿지 못해 거절한다.",
+          "purpose": "",
+          "beat": "거부",
+          "tension": 3,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [],
+          "proposed": true
+        },
+        {
+          "actIndex": 0,
+          "title": "멘토",
+          "summary": "소월이 몰락의 밤을 떠올리게 한다.",
+          "purpose": "",
+          "beat": "멘토",
+          "tension": 3,
+          "povKey": "c4",
+          "characterKeys": [
+            "c1",
+            "c4"
+          ],
+          "eventKeys": [
+            "e1"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "관문 통과",
+          "summary": "사절단에 섞여 왕도로.",
+          "purpose": "",
+          "beat": "관문 통과",
+          "tension": 5,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [
+            "e5"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "시험·동료·적",
+          "summary": "궁 안에서 동료와 적을 가린다.",
+          "purpose": "",
+          "beat": "시험·동료·적",
+          "tension": 6,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "eventKeys": [],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "동굴 접근",
+          "summary": "황제의 밀약이 드러난다.",
+          "purpose": "",
+          "beat": "동굴 접근",
+          "tension": 7,
+          "povKey": "c2",
+          "characterKeys": [
+            "c2",
+            "c6"
+          ],
+          "eventKeys": [
+            "e6"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "시련",
+          "summary": "이건과의 재회와 배신.",
+          "purpose": "",
+          "beat": "시련",
+          "tension": 9,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c5",
+            "c3"
+          ],
+          "eventKeys": [
+            "e7"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "보상",
+          "summary": "무혁과의 신뢰를 되찾는다.",
+          "purpose": "",
+          "beat": "보상",
+          "tension": 6,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "귀환의 길",
+          "summary": "결전을 준비한다.",
+          "purpose": "",
+          "beat": "귀환의 길",
+          "tension": 7,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "부활",
+          "summary": "즉위식에서 정체를 드러낸다.",
+          "purpose": "",
+          "beat": "부활",
+          "tension": 10,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c3"
+          ],
+          "eventKeys": [
+            "e8"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "영약을 가지고 귀환",
+          "summary": "왕으로서 백성 앞에 선다.",
+          "purpose": "",
+          "beat": "귀환",
+          "tension": 4,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1"
+          ],
+          "eventKeys": [
+            "e9"
+          ],
+          "proposed": false
+        }
+      ]
+    },
+    {
+      "templateType": "kishotenketsu",
+      "title": "기승전결",
+      "reason": "중편 분량으로 압축하거나 ‘전’의 반전에 집중하고 싶을 때.",
+      "recommended": false,
+      "acts": [
+        {
+          "index": 0,
+          "name": "기",
+          "ratio": 25
+        },
+        {
+          "index": 1,
+          "name": "승",
+          "ratio": 25
+        },
+        {
+          "index": 2,
+          "name": "전",
+          "ratio": 25
+        },
+        {
+          "index": 3,
+          "name": "결",
+          "ratio": 25
+        }
+      ],
+      "chapters": [
+        {
+          "actIndex": 0,
+          "title": "몰락의 밤",
+          "summary": "왕가가 몰락하고 이연이 살아남는다.",
+          "purpose": "",
+          "beat": "기",
+          "tension": 2,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c4",
+            "c3"
+          ],
+          "eventKeys": [
+            "e1",
+            "e2"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 0,
+          "title": "국경의 공주",
+          "summary": "7년 뒤 복수를 준비하는 이연.",
+          "purpose": "",
+          "beat": "기",
+          "tension": 3,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c4"
+          ],
+          "eventKeys": [
+            "e3"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "동맹 결성",
+          "summary": "무혁과 손잡고 궁에 잠입한다.",
+          "purpose": "",
+          "beat": "승",
+          "tension": 5,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c2"
+          ],
+          "eventKeys": [
+            "e4",
+            "e5"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 1,
+          "title": "흔들리는 동맹",
+          "summary": "황제의 밀약.",
+          "purpose": "",
+          "beat": "승",
+          "tension": 6,
+          "povKey": "c2",
+          "characterKeys": [
+            "c2",
+            "c6"
+          ],
+          "eventKeys": [
+            "e6"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "오라버니",
+          "summary": "이건의 정체로 판이 뒤집힌다.",
+          "purpose": "",
+          "beat": "전",
+          "tension": 9,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c5",
+            "c3"
+          ],
+          "eventKeys": [
+            "e7"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 2,
+          "title": "결전",
+          "summary": "즉위식 날의 대결.",
+          "purpose": "",
+          "beat": "전",
+          "tension": 10,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1",
+            "c3",
+            "c2"
+          ],
+          "eventKeys": [
+            "e8"
+          ],
+          "proposed": false
+        },
+        {
+          "actIndex": 3,
+          "title": "복수 이후",
+          "summary": "복수 이후의 선택.",
+          "purpose": "",
+          "beat": "결",
+          "tension": 4,
+          "povKey": "c1",
+          "characterKeys": [
+            "c1"
+          ],
+          "eventKeys": [
+            "e9"
+          ],
+          "proposed": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "logline": "몰락한 왕가의 막내 공주가 적국 장수와 손잡고 왕위를 찬탈한 섭정에게 복수한다.",
+  "characters": [
+    {
+      "key": "c1",
+      "name": "이연",
+      "aliases": [
+        "막내 공주"
+      ],
+      "role": "protagonist",
+      "goal": "왕위를 찬탈한 섭정에게 복수하고 가문을 되찾는다",
+      "flaw": "누구도 믿지 못한다",
+      "arc": "복수 → 왕으로서의 책임",
+      "description": "몰락한 왕가의 막내 공주"
+    },
+    {
+      "key": "c2",
+      "name": "강무혁",
+      "aliases": [
+        "무혁"
+      ],
+      "role": "ally",
+      "goal": "섭정과 밀약한 황제의 속셈을 밝힌다",
+      "flaw": "충성과 양심 사이에서 흔들린다",
+      "arc": "이용 → 신뢰 → 연정",
+      "description": "적국의 장수"
+    },
+    {
+      "key": "c3",
+      "name": "한도윤",
+      "aliases": [
+        "섭정"
+      ],
+      "role": "antagonist",
+      "goal": "찬탈한 왕위를 굳힌다",
+      "flaw": "권력에 대한 집착",
+      "arc": "절대 권력 → 몰락",
+      "description": "왕위를 찬탈한 섭정"
+    },
+    {
+      "key": "c4",
+      "name": "소월",
+      "aliases": [
+        "유모"
+      ],
+      "role": "mentor",
+      "goal": "이연을 지킨다",
+      "flaw": "과거의 비밀을 숨긴다",
+      "arc": "보호자 → 떠나보냄",
+      "description": "이연의 유모이자 스승"
+    },
+    {
+      "key": "c5",
+      "name": "이건",
+      "aliases": [],
+      "role": "traitor",
+      "goal": "살아남아 권력을 얻는다",
+      "flaw": "비겁함",
+      "arc": "배신 → 후회",
+      "description": "이연의 오라버니"
+    },
+    {
+      "key": "c6",
+      "name": "적국 황제",
+      "aliases": [
+        "황제"
+      ],
+      "role": "power",
+      "goal": "왕국을 속국으로 삼는다",
+      "flaw": "오만",
+      "arc": "",
+      "description": "섭정과 밀약을 맺은 적국의 황제"
+    },
+    {
+      "key": "c7",
+      "name": "오라버니",
+      "aliases": [
+        "이건"
+      ],
+      "role": "other",
+      "goal": "",
+      "flaw": "",
+      "arc": "",
+      "description": "이연의 오빠(중복 추출 — 검증 단계에서 이건으로 병합)"
+    }
+  ],
+  "events": [
+    {
+      "key": "e1",
+      "title": "몰락의 밤",
+      "summary": "반역으로 왕가가 몰락하고 소월이 이연을 데리고 궁을 빠져나간다.",
+      "characterKeys": [
+        "c1",
+        "c4",
+        "c3"
+      ],
+      "location": "왕궁",
+      "evidence": "반역으로 왕가가 몰락한 밤"
+    },
+    {
+      "key": "e2",
+      "title": "죽은 공주",
+      "summary": "섭정 한도윤이 이연을 죽은 것으로 발표한다.",
+      "characterKeys": [
+        "c3",
+        "c1"
+      ],
+      "location": "왕도",
+      "evidence": "이연을 죽은 것으로 발표한다"
+    },
+    {
+      "key": "e3",
+      "title": "7년 뒤, 국경 마을",
+      "summary": "이연은 신분을 숨긴 채 복수를 준비한다.",
+      "characterKeys": [
+        "c1",
+        "c4"
+      ],
+      "location": "국경 마을",
+      "evidence": "7년 뒤"
+    },
+    {
+      "key": "e4",
+      "title": "적국 장수와의 거래",
+      "summary": "이연과 무혁이 서로를 이용하기로 손잡는다.",
+      "characterKeys": [
+        "c1",
+        "c2"
+      ],
+      "location": "국경",
+      "evidence": "두 사람은 서로를 이용하기 위해 손을 잡지만"
+    },
+    {
+      "key": "e5",
+      "title": "궁 잠입",
+      "summary": "무혁의 사절단에 섞여 왕도로 돌아온다.",
+      "characterKeys": [
+        "c1",
+        "c2"
+      ],
+      "location": "왕도",
+      "evidence": ""
+    },
+    {
+      "key": "e6",
+      "title": "황제의 밀약",
+      "summary": "황제가 섭정과 밀약한 사실을 무혁이 알게 된다.",
+      "characterKeys": [
+        "c2",
+        "c6",
+        "c3"
+      ],
+      "location": "사절단 숙소",
+      "evidence": "섭정과 밀약을 맺은 자국 황제를 의심하고 있다"
+    },
+    {
+      "key": "e7",
+      "title": "이건의 배신",
+      "summary": "살아 있던 오라버니 이건이 섭정의 편임이 드러난다.",
+      "characterKeys": [
+        "c1",
+        "c7",
+        "c3"
+      ],
+      "location": "왕궁",
+      "evidence": "오라버니 이건이 섭정의 편에 서 있다는 사실을 알게 된다"
+    },
+    {
+      "key": "e8",
+      "title": "섭정과의 결전",
+      "summary": "즉위식 날 이연이 정체를 드러낸다.",
+      "characterKeys": [
+        "c1",
+        "c3",
+        "c2"
+      ],
+      "location": "즉위식장",
+      "evidence": ""
+    },
+    {
+      "key": "e9",
+      "title": "왕의 자리",
+      "summary": "복수를 넘어 책임을 선택한다.",
+      "characterKeys": [
+        "c1"
+      ],
+      "location": "왕궁",
+      "evidence": ""
+    }
+  ],
+  "locations": [
+    "왕궁",
+    "왕도",
+    "국경 마을"
+  ],
+  "conflicts": [
+    "이연 vs 섭정 한도윤",
+    "이연과 무혁의 신뢰",
+    "오라버니의 배신"
+  ]
+}

@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* 목업 디자인 토큰 */
+@theme {
+  --color-bg: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-line: #e3e2dc;
+  --color-line-strong: #cfcdc6;
+  --color-ink: #1b1b1f;
+  --color-muted: #5f5e66;
+  --color-faint: #8a8893;
+  --color-chip: #efeee9;
+  --color-panel: #f4f3ef;
+  --color-accent: #2f55d4;
+  --color-accent-ink: #1e3a9e;
+  --color-accent-soft: #e8edfc;
+  --color-accent-softer: #f5f7fe;
+  --color-accent-line: #d5defa;
+  --color-accent-mid: #6d86e0;
+  --color-accent-light: #a9b8ee;
+  --color-ok: #15803d;
+  --color-warn: #9a3412;
+  --color-warn-main: #c2410c;
+  --color-warn-bg: #fff8f3;
+  --color-warn-line: #f6d5c2;
+  --font-sans: "Noto Sans KR", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* base 레이어에 두어야 text-white 등 유틸리티가 이긴다 */
+@layer base {
+  a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-accent-ink);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-ink transition-colors hover:bg-panel disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border-0 bg-accent px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-lg bg-transparent px-2 py-2 text-[13px] text-muted hover:text-ink disabled:opacity-50;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-[14px] text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft;
+  }
+  .input-sm {
+    @apply w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-[13px] text-ink outline-none focus:border-accent;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-surface;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-chip px-2 py-0.5 text-[12px];
+  }
+  .label {
+    @apply text-[13px] text-muted;
+  }
+}
+
+.react-flow__attribution {
+  display: none;
+}

@@ -1,0 +1,39 @@
+{
+  "rationale": "장의 사건 순서는 그대로 두고, 인물이 망설이는 순간과 장소의 감각을 씬으로 나눠 긴장이 천천히 쌓이게 했습니다.",
+  "chapter": { "beat": "AI가 바꾼 비트", "purpose": "AI가 바꾼 목적", "tension": 10 },
+  "scenes": [
+    {
+      "title": "새벽의 소음",
+      "summary": "인물이 익숙한 장소에서 하루를 시작하지만 평소와 다른 기척을 느낀다.",
+      "psychology": "막연한 불안을 애써 무시하려는 마음.",
+      "setting": "젖은 돌바닥, 멀리서 들리는 종소리, 비린 바람.",
+      "narrative": "앞 장의 끝 상태에서 그대로 이어진다.",
+      "focus": ["setting"],
+      "tension": 0,
+      "povCharacterId": "{{CAST_1}}",
+      "characterIds": ["{{CAST_1}}", "unknown-character"]
+    },
+    {
+      "title": "망설임",
+      "summary": "인물은 사건에 끼어들지 말지 고민하다 결국 한 걸음 내딛는다.",
+      "psychology": "두려움과 호기심이 맞서다 호기심이 이긴다.",
+      "setting": "",
+      "narrative": "이 선택이 장의 핵심 사건으로 이어진다.",
+      "focus": ["psychology"],
+      "tension": 5,
+      "povCharacterId": "{{CAST_1}}",
+      "characterIds": ["{{CAST_1}}", "{{CAST_2}}"]
+    },
+    {
+      "title": "드러난 단서",
+      "summary": "장 요약의 핵심 사건이 일어나고 인물은 돌이킬 수 없는 단서를 손에 넣는다.",
+      "psychology": "확신과 공포가 동시에 밀려온다.",
+      "setting": "좁은 골목, 꺼져 가는 등불.",
+      "narrative": "다음 장의 갈등을 예고하는 복선을 남긴다.",
+      "focus": ["narrative", "psychology"],
+      "tension": 10,
+      "povCharacterId": "unknown-character",
+      "characterIds": ["{{CAST_2}}"]
+    }
+  ]
+}
