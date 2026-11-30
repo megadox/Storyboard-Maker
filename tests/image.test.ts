@@ -10,7 +10,7 @@ import { createChapter, createCharacter, updateCharacter } from "@/server/repo/e
 import { addScene, deleteScene } from "@/server/repo/scenes";
 import { assetFilePath, deleteAsset, getAsset, listCharacterImages, listSceneImages, mediaRoot, removeProjectMedia, selectAsset, trimSceneImages } from "@/server/repo/media";
 import { getCharacter } from "@/server/repo/entities";
-import { buildImagePrompt, defaultExpression, generateAppearance, generateCharacterPortrait, generateSceneImage, NO_TEXT, pickReferences, pickShot, PROMPT_MAX, setCharacterReference, SHOTS, stripNumbers } from "@/server/images";
+import { buildImagePrompt, NO_PEOPLE, defaultExpression, generateAppearance, generateCharacterPortrait, generateSceneImage, NO_TEXT, pickReferences, pickShot, PROMPT_MAX, setCharacterReference, SHOTS, stripNumbers } from "@/server/images";
 import { IMAGE_PROVIDERS } from "@/server/ai/providers";
 import { pngSize, solidPng } from "@/server/ai/providers/png";
 import { findGeneratedImage, parseThreadId } from "@/server/ai/providers/image-codex-cli";
@@ -99,6 +99,20 @@ describe("AC2 프롬프트 조립", () => {
     expect(p).toContain("출력을 로 올리자 G가 G로 오른다");
     expect(p).toContain(NO_TEXT);
     expect(stripNumbers("정격 140 퍼센트, 좋다")).toBe("정격, 좋다");
+  });
+  it("배경만: 인물·참조·표정 없이 사람 금지, 인물 작게: 인물은 넣되 원경", () => {
+    const p = buildImagePrompt({ ...base, refs: { a: 1 }, scene: { ...base.scene, imageMode: "scenery", psychology: "절망", expression: "웃음" } });
+    expect(p).not.toContain("Characters in frame");
+    expect(p).not.toContain("long black braid");
+    expect(p).not.toContain("ref-1");
+    expect(p).not.toContain("Facial expressions");
+    expect(p).toContain(NO_PEOPLE);
+    expect(p).toContain("Mood to express through light, weather, color and composition: 절망");
+    expect(p).toContain("Place and atmosphere (the subject of the image): 보름달");
+    const q = buildImagePrompt({ ...base, scene: { ...base.scene, imageMode: "small", tension: 9 } });
+    expect(q).toContain("서하 (point-of-view character)");
+    expect(q).toContain("characters are small figures");
+    expect(q).not.toContain(SHOTS.high[0]);
   });
   it(`${PROMPT_MAX}자를 넘지 않는다`, () => {
     const long = "가".repeat(5000);

@@ -210,4 +210,8 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE chapter_scenes ADD COLUMN expression TEXT NOT NULL DEFAULT '';
   `,
+  // 8: 씬 이미지 구성 — auto | scenery(배경만) | small(인물 작게) (docs/02 §10.3)
+  `
+  ALTER TABLE chapter_scenes ADD COLUMN image_mode TEXT NOT NULL DEFAULT 'auto';
+  `,
 ];

@@ -24,7 +24,7 @@ export interface ImagePromptInput {
   style: string;
   aspect: string;
   chapterTitle: string;
-  scene: Pick<Scene, "title" | "summary" | "setting" | "povCharacterId" | "characterIds"> & Partial<Pick<Scene, "psychology" | "expression" | "tension" | "orderIndex">>;
+  scene: Pick<Scene, "title" | "summary" | "setting" | "povCharacterId" | "characterIds"> & Partial<Pick<Scene, "psychology" | "expression" | "tension" | "orderIndex" | "imageMode">>;
   characters: Pick<Character, "id" | "name" | "appearance" | "description">[];
   /** 인물 id → 참조 이미지 번호(1부터). 첨부된 인물만 */
   refs?: Record<string, number>;
@@ -76,6 +76,8 @@ export function stripNumbers(s: string): string {
 
 /** 화풍 + 씬 + 인물 외형 → 이미지 프롬프트. 원고 본문은 넣지 않는다 (§10.3) */
 export function buildImagePrompt(i: ImagePromptInput): string {
+  if (i.scene.imageMode === "scenery") return buildSceneryPrompt(i);
+  const small = i.scene.imageMode === "small";
   const byId = new Map(i.characters.map((c) => [c.id, c]));
   const ids = [...new Set([...(i.scene.povCharacterId ? [i.scene.povCharacterId] : []), ...i.scene.characterIds])].filter((id) => byId.has(id));
   const cast = ids.map((id) => {
@@ -109,9 +111,31 @@ export function buildImagePrompt(i: ImagePromptInput): string {
   if (i.refs && Object.keys(i.refs).length)
     lines.push("Reference images are ONLY for identity (face shape, hair, build). Ignore any smile or expression in them; if this scene is dark, tense or sad, the characters must NOT smile.");
   if (setting) lines.push(`Setting and atmosphere: ${clip(setting, 500)}`);
-  lines.push(`Camera: ${pickShot(i.scene.tension, i.scene.orderIndex)}. Show emotion through expression and pose, not a neutral front-facing portrait.`);
+  if (small)
+    lines.push(
+      `Camera: ${SCENERY_SHOTS[Math.abs(i.scene.orderIndex ?? 0) % SCENERY_SHOTS.length]}. The environment dominates the frame; the characters are small figures seen from a distance, from behind or in silhouette. Convey emotion through posture and the atmosphere.`,
+    );
+  else lines.push(`Camera: ${pickShot(i.scene.tension, i.scene.orderIndex)}. Show emotion through expression and pose, not a neutral front-facing portrait.`);
   lines.push(cast.length ? `Characters in frame (keep their look exactly):\n${cast.join("\n")}` : "No specific named characters.");
   lines.push("", NO_TEXT);
+  return clip(lines.join("\n"), PROMPT_MAX);
+}
+
+/** 배경만·인물 작게 모드의 구도 */
+export const SCENERY_SHOTS = ["Wide establishing shot", "High-angle wide shot looking down on the place", "Low-angle wide shot toward the sky or ceiling"] as const;
+
+export const NO_PEOPLE = "No people, no human or humanoid figures, no faces, no silhouettes of people — an empty place. Objects, machines and traces of people (belongings, lights left on) are fine.";
+
+/** 배경만: 인물·참조·표정 없이 장소와 분위기만 (§10.3) */
+function buildSceneryPrompt(i: ImagePromptInput): string {
+  const summary = stripNumbers(i.scene.summary);
+  const setting = stripNumbers(i.scene.setting);
+  const lines: string[] = [`Style: ${i.style.trim()}`, `Aspect ratio: ${i.aspect}. Single still frame.`, "", `Chapter: ${clip(i.chapterTitle.trim(), 100)}`, `Scene: ${clip(i.scene.title.trim(), 100)}`];
+  if (setting) lines.push(`Place and atmosphere (the subject of the image): ${clip(setting, 600)}`);
+  if (summary) lines.push(`Context — show only the place where this happens, not the people: ${clip(summary, 400)}`);
+  if (i.scene.psychology?.trim()) lines.push(`Mood to express through light, weather, color and composition: ${clip(i.scene.psychology.trim(), 300)}`);
+  lines.push(`Camera: ${SCENERY_SHOTS[Math.abs(i.scene.orderIndex ?? 0) % SCENERY_SHOTS.length]}.`);
+  lines.push(NO_PEOPLE, "", NO_TEXT);
   return clip(lines.join("\n"), PROMPT_MAX);
 }
 
@@ -131,7 +155,7 @@ export async function generateSceneImage(sceneId: string, signal?: AbortSignal):
     // 대표 이미지 파일이 실제로 있는 인물만 첨부한다
     const references: string[] = [];
     const refs: Record<string, number> = {};
-    for (const r of pickReferences(scene, characters)) {
+    for (const r of scene.imageMode === "scenery" ? [] : pickReferences(scene, characters)) {
       const file = assetFilePath(r.assetId);
       if (file && fs.existsSync(/*turbopackIgnore: true*/ file)) refs[r.characterId] = references.push(file);
     }

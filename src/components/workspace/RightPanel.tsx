@@ -3,7 +3,7 @@ import { useState } from "react";
 import { post } from "@/lib/api";
 import { FOCUS_SHORT, REL_LABEL, ROLE_LABEL } from "@/lib/labels";
 import { REL_TYPES, ROLES } from "@/lib/schemas";
-import type { Chapter, Character, DetailPayload, DetailSource, Relationship, Scene, Suggestion } from "@/lib/types";
+import type { Chapter, Character, DetailPayload, DetailSource, ImageMode, Relationship, Scene, Suggestion } from "@/lib/types";
 import type { Selection, Workspace } from "./useWorkspace";
 import { SceneImages } from "./SceneImages";
 import { CharacterReference } from "./CharacterReference";
@@ -262,6 +262,14 @@ function SceneEditor({ s, no, i, ws }: { s: Scene; no: number; i: number; ws: Wo
       <Field id={`${id}-e`} label="주변 서술" value={s.setting} onSave={(v) => u({ setting: v })} multiline />
       <Field id={`${id}-n`} label="서사" value={s.narrative} onSave={(v) => u({ narrative: v })} multiline />
       <Field id={`${id}-x`} label="이미지 표정 (비우면 심리·긴장도로 자동)" value={s.expression} onSave={(v) => u({ expression: v })} />
+      <label className="flex items-center gap-2 text-[12px] text-muted">
+        이미지 구성
+        <select className="rounded border border-accent-line bg-transparent px-1 py-0.5 text-[12px]" value={s.imageMode} onChange={(e) => u({ imageMode: e.target.value as ImageMode })}>
+          <option value="auto">자동 (등장 인물)</option>
+          <option value="small">인물 작게 (배경 중심)</option>
+          <option value="scenery">배경만 (인물 없음)</option>
+        </select>
+      </label>
       <SceneImages sceneId={s.id} title={s.title} onChange={() => void ws.reload()} />
       <div className="flex items-center gap-2 text-[12px] text-muted">
         긴장도 {s.tension}

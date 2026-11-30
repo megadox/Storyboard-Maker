@@ -1,6 +1,6 @@
 /** 장 세분화 — 씬 리포지토리 (D17, docs/02 §9.1). SQL은 여기와 db.ts 에만. */
 import { getDb, j, now, pj, transaction, uid } from "../db";
-import type { Origin, Scene, SceneFocus } from "@/lib/types";
+import { IMAGE_MODES, type ImageMode, type Origin, type Scene, type SceneFocus } from "@/lib/types";
 
 type Row = Record<string, unknown>;
 const s = (v: unknown) => (v == null ? "" : String(v));
@@ -18,6 +18,7 @@ function mapScene(r: Row): Scene {
     setting: s(r.setting),
     narrative: s(r.narrative),
     expression: s(r.expression),
+    imageMode: (IMAGE_MODES as readonly string[]).includes(s(r.image_mode)) ? (s(r.image_mode) as ImageMode) : "auto",
     focus: pj<SceneFocus[]>(r.focus_json, []),
     tension: Number(r.tension),
     povCharacterId: r.pov_character_id ? s(r.pov_character_id) : null,
@@ -83,7 +84,7 @@ export function replaceChapterScenes(projectId: string, chapterId: string, draft
   });
 }
 
-const FIELDS: Record<string, string> = { title: "title", summary: "summary", psychology: "psychology", setting: "setting", narrative: "narrative", expression: "expression", povCharacterId: "pov_character_id" };
+const FIELDS: Record<string, string> = { title: "title", summary: "summary", psychology: "psychology", setting: "setting", narrative: "narrative", expression: "expression", imageMode: "image_mode", povCharacterId: "pov_character_id" };
 
 export function updateScene(id: string, patch: SceneDraft): Scene | null {
   const cur = getScene(id);

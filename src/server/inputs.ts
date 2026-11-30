@@ -147,6 +147,7 @@ export const SceneInput = z.object({
   setting: z.string().max(3000).optional(),
   narrative: z.string().max(3000).optional(),
   expression: z.string().max(300).optional(),
+  imageMode: z.enum(["auto", "scenery", "small"]).optional(),
   focus: z.array(focus).max(4).optional(),
   tension: z.number().min(0).max(10).optional(),
   povCharacterId: z.string().nullable().optional(),

@@ -230,6 +230,9 @@ export type DetailChange = "minimal" | "some";
 /** 세분화 기준: 장 카드(요약) 또는 현재 원고 본문 (§9.7) */
 export type DetailSource = "card" | "manuscript";
 
+export const IMAGE_MODES = ["auto", "scenery", "small"] as const;
+export type ImageMode = (typeof IMAGE_MODES)[number];
+
 export interface Scene {
   id: string;
   projectId: string;
@@ -242,6 +245,8 @@ export interface Scene {
   narrative: string;
   /** 씬 이미지용 표정 지정. 비면 심리·긴장도로 정한다 */
   expression: string;
+  /** 씬 이미지 구성: 자동 / 배경만 / 인물 작게 */
+  imageMode: ImageMode;
   focus: SceneFocus[];
   tension: number;
   povCharacterId: string | null;
@@ -263,7 +268,7 @@ export interface DetailPayload {
   options: DetailOptions;
   chapter: { beat: string; purpose: string; tension: number };
   before: { beat: string; purpose: string; tension: number };
-  scenes: Omit<Scene, "id" | "projectId" | "chapterId" | "orderIndex" | "origin" | "expression">[];
+  scenes: Omit<Scene, "id" | "projectId" | "chapterId" | "orderIndex" | "origin" | "expression" | "imageMode">[];
   replaces: number;
 }
 
