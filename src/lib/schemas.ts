@@ -214,3 +214,42 @@ export const STEP_SCHEMAS = {
 } as const;
 
 export type LlmStep = keyof typeof STEP_SCHEMAS;
+
+/**
+ * 웹 공개용 스냅샷 (docs/05 §3) — .sbpub.zip 의 snapshot.json.
+ * 사이트 저장소(Storyboard-Service/src/lib/snapshot.ts)가 같은 스키마로 검증한다. 바꾸면 양쪽을 함께 고친다.
+ * 원고 원문·근거·프롬프트·AI 작업 기록은 넣지 않는다 (사이트가 해당 키를 거부).
+ */
+const pubImage = z.string().min(1).max(300).nullable();
+export const PublishedSnapshot = z.object({
+  format: z.literal("sbpub"),
+  schemaVersion: z.literal(1),
+  exportedAt: z.string(),
+  work: z.object({
+    title: z.string().min(1).max(200),
+    logline: z.string().max(1000),
+    synopsis: z.string().max(20000),
+    genre: z.string().max(50),
+    lengthLabel: z.string().max(50),
+    mood: z.string().max(100),
+    tags: z.array(z.string().max(30)).max(20),
+  }).strict(),
+  chapters: z.array(z.object({
+    no: z.number().int().min(1),
+    title: z.string().max(200),
+    summary: z.string().max(4000),
+    scenes: z.array(z.object({
+      no: z.number().int().min(1),
+      title: z.string().max(200),
+      summary: z.string().max(2000),
+      image: pubImage,
+    }).strict()).max(60),
+  }).strict()).max(200),
+  characters: z.array(z.object({
+    name: z.string().max(100),
+    role: z.string().max(100),
+    description: z.string().max(1000),
+    image: pubImage,
+  }).strict()).max(80),
+}).strict();
+export type PublishedSnapshotT = z.infer<typeof PublishedSnapshot>;

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공개 사이트 + 관리자 목업</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1ea;--paper2:#ebe6db;--ink:#16150f;--ink2:#3b3a33;--mute:#8a867b;--line:#dcd6c8;
+    --gold:#a8865a;--red:#9b3b2a;
+    --serif:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;
+    --sans:"Inter","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  .view{display:none}.view.on{display:block}
+
+  /* ── mock switcher ── */
+  .mock{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99;display:flex;gap:2px;padding:4px;
+    background:rgba(22,21,15,.88);backdrop-filter:blur(12px);border-radius:999px;box-shadow:0 10px 30px #0004}
+  .mock button{border:0;background:transparent;color:#cfcabd;padding:8px 16px;border-radius:999px;font-size:13px}
+  .mock button.on{background:#f4f1ea;color:var(--ink)}
+
+  /* ── image placeholders ── */
+  .img{position:relative;overflow:hidden;background:#555}
+  .img::before{content:"";position:absolute;inset:0;background:var(--g)}
+  .img::after{content:"";position:absolute;inset:0;opacity:.25;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .g1{--g:radial-gradient(120% 90% at 70% 20%,#e9c89a 0,#8c5a3c 35%,#2a1e1a 80%)}
+  .g2{--g:linear-gradient(170deg,#0f1b2b 0,#2c4867 45%,#c9b9a0 100%)}
+  .g3{--g:radial-gradient(90% 80% at 30% 70%,#a8b79a 0,#3f5340 45%,#151c16 100%)}
+  .g4{--g:linear-gradient(200deg,#d8d2c6 0,#7d7a85 50%,#26232c 100%)}
+  .g5{--g:radial-gradient(100% 100% at 50% 0,#f3dcc2 0,#b46b4e 50%,#3c1e18 100%)}
+  .g6{--g:linear-gradient(160deg,#1b1b1f 0,#4a4c5c 55%,#a6a3a0 100%)}
+
+  /* ══════════ PUBLIC ══════════ */
+  .pub header{display:flex;align-items:center;justify-content:space-between;padding:28px 56px;max-width:1320px;margin:0 auto}
+  .brand{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .brand small{font-family:var(--sans);font-weight:400;font-size:11px;letter-spacing:3px;color:var(--mute);margin-left:10px;text-transform:uppercase}
+  .pub nav{display:flex;gap:32px;font-size:13px;color:var(--ink2);letter-spacing:.3px}
+  .pub nav a{color:inherit;text-decoration:none}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 56px}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600}
+
+  /* home hero */
+  .feature{display:grid;grid-template-columns:1.35fr 1fr;min-height:620px;margin-top:8px;background:var(--ink);color:#f4f1ea;cursor:pointer}
+  .feature .img{min-height:620px}
+  .feature .txt{padding:72px 64px;display:flex;flex-direction:column;justify-content:flex-end}
+  .feature h1{font-family:var(--serif);font-weight:600;font-size:54px;line-height:1.18;letter-spacing:-1.5px;margin:20px 0 24px}
+  .feature p{font-family:var(--serif);font-size:17px;line-height:1.85;color:#cdc7b9;max-width:420px}
+  .feature .meta{margin-top:40px;display:flex;gap:28px;font-size:12px;color:#8f897b;letter-spacing:.5px;border-top:1px solid #34322a;padding-top:20px}
+  .feature .meta b{display:block;color:#f4f1ea;font-size:20px;font-family:var(--serif);font-weight:600;margin-bottom:2px}
+  .arrow{margin-top:36px;font-size:13px;letter-spacing:1px;display:inline-flex;gap:10px;align-items:center}
+  .arrow::after{content:"";width:40px;height:1px;background:currentColor;transition:width .3s}
+  .feature:hover .arrow::after{width:72px}
+
+  .shelf-head{display:flex;justify-content:space-between;align-items:end;margin:112px 0 40px;border-bottom:1px solid var(--line);padding-bottom:20px}
+  .shelf-head h2{font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:-.8px;margin-top:10px}
+  .filters{display:flex;gap:4px}
+  .filters span{font-size:13px;padding:7px 14px;border-radius:999px;color:var(--ink2)}
+  .filters span.on{background:var(--ink);color:var(--paper)}
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 40px}
+  .card{cursor:pointer}
+  .card .img{aspect-ratio:4/5;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .card .frame{overflow:hidden}
+  .card:hover .img{transform:scale(1.04)}
+  .card .row{display:flex;justify-content:space-between;margin-top:20px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mute)}
+  .card h3{font-family:var(--serif);font-size:24px;font-weight:600;margin:10px 0 10px;letter-spacing:-.5px}
+  .card p{font-family:var(--serif);font-size:15px;line-height:1.75;color:var(--ink2)}
+  .pub footer{margin-top:140px;border-top:1px solid var(--line);padding:36px 56px 100px;display:flex;justify-content:space-between;font-size:12px;color:var(--mute);max-width:1320px;margin-left:auto;margin-right:auto}
+
+  /* work page */
+  .whero{position:relative;height:86vh;min-height:620px;color:#f4f1ea}
+  .whero .img{position:absolute;inset:0}
+  .whero .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0009 70%,#000c)}
+  .whero .in{position:absolute;left:0;right:0;bottom:0;max-width:1320px;margin:0 auto;padding:0 56px 72px}
+  .whero h1{font-family:var(--serif);font-size:76px;font-weight:600;letter-spacing:-2.5px;line-height:1.1;margin:18px 0 22px}
+  .whero p{font-family:var(--serif);font-size:19px;line-height:1.8;max-width:620px;color:#e6e0d3}
+  .whero .topbar{position:absolute;top:0;left:0;right:0}
+  .whero .topbar header{color:#f4f1ea}.whero .topbar nav{color:#e6e0d3}
+
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+  .facts div{padding:28px 0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mute)}
+  .facts b{display:block;font-family:var(--serif);font-size:20px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin-top:6px}
+  .syn{display:grid;grid-template-columns:280px 1fr;gap:64px;padding:96px 0}
+  .syn .body{font-family:var(--serif);font-size:19px;line-height:2;color:var(--ink2);max-width:700px}
+  .syn .body p+p{margin-top:1.2em}
+  .syn .body p:first-child::first-letter{font-size:64px;float:left;line-height:.9;margin:8px 12px 0 0;color:var(--red);font-weight:700}
+
+  .chap{padding:72px 0;border-top:1px solid var(--line)}
+  .chap-h{display:grid;grid-template-columns:280px 1fr;gap:64px;margin-bottom:40px}
+  .chap-h .no{font-family:var(--serif);font-size:72px;color:var(--gold);line-height:1;font-weight:400}
+  .chap-h h3{font-family:var(--serif);font-size:32px;font-weight:600;letter-spacing:-.6px}
+  .chap-h p{font-family:var(--serif);color:var(--ink2);margin-top:10px;line-height:1.8;max-width:620px}
+  .board{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .board figure{margin:0}
+  .board .wide{grid-column:span 8}.board .tall{grid-column:span 4}.board .half{grid-column:span 6}
+  .board .wide .img{aspect-ratio:16/10}.board .tall .img{aspect-ratio:4/5.15}.board .half .img{aspect-ratio:3/2}
+  figcaption{display:flex;gap:14px;margin-top:14px;font-family:var(--serif);font-size:15px;line-height:1.7;color:var(--ink2)}
+  figcaption span{font-family:var(--sans);font-size:11px;letter-spacing:1.5px;color:var(--gold);padding-top:4px;white-space:nowrap}
+
+  .cast{padding:96px 0;border-top:1px solid var(--line)}
+  .cast-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:40px}
+  .person .img{aspect-ratio:1;border-radius:2px;filter:grayscale(.3)}
+  .person h4{font-family:var(--serif);font-size:20px;font-weight:600;margin-top:16px}
+  .person .role{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-top:4px}
+  .person p{font-family:var(--serif);font-size:14px;line-height:1.75;color:var(--ink2);margin-top:10px}
+  .next{display:block;background:var(--ink);color:var(--paper);padding:88px 56px;text-align:center;cursor:pointer}
+  .next .eyebrow{color:#8f897b}
+  .next h3{font-family:var(--serif);font-size:44px;font-weight:600;letter-spacing:-1px;margin-top:14px}
+
+  /* ══════════ ADMIN ══════════ */
+  .adm{--bg:#fafaf8;--panel:#fff;--bd:#e8e6e0;--tx:#1a1a17;--tx2:#6b6a63;--acc:#1a1a17;--ok:#2f7d4f;--warn:#b7791f;
+    background:var(--bg);color:var(--tx);min-height:100vh;display:grid;grid-template-columns:232px 1fr;font-size:14px}
+  .adm aside{border-right:1px solid var(--bd);padding:22px 14px;display:flex;flex-direction:column;gap:2px;background:#f5f4f0}
+  .adm aside .brand{font-size:16px;padding:4px 10px 22px}
+  .adm aside a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--tx2);text-decoration:none;font-size:13.5px}
+  .adm aside a.on{background:#fff;color:var(--tx);box-shadow:0 1px 2px #0000000f,0 0 0 1px var(--bd)}
+  .adm aside .ico{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;opacity:.7}
+  .adm aside .sp{flex:1}
+  .who{display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--bd);font-size:12.5px;color:var(--tx2)}
+  .who i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#a8865a,#3b3a33)}
+  .amain{padding:28px 40px 120px;max-width:1180px}
+  .atop{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+  .atop h1{font-size:22px;font-weight:600;letter-spacing:-.4px}
+  .crumbs{font-size:12.5px;color:var(--tx2);margin-bottom:6px}
+  .b{border:1px solid var(--bd);background:#fff;color:var(--tx);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 1px 2px #0000000a}
+  .b.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .b+.b{margin-left:8px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .stat{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+  .stat small{color:var(--tx2);font-size:12px}
+  .stat b{display:block;font-size:24px;font-weight:600;margin-top:6px;letter-spacing:-.5px}
+  .stat .bar{height:4px;background:#eeece6;border-radius:2px;margin-top:10px}
+  .stat .bar i{display:block;height:100%;border-radius:2px;background:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+  .panel-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--bd)}
+  .panel-h h2{font-size:14px;font-weight:600}
+  .search{border:1px solid var(--bd);border-radius:8px;padding:7px 12px;width:220px;font:inherit;font-size:13px;background:#fafaf8}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-weight:500;color:var(--tx2);font-size:12px;padding:10px 18px;background:#fbfaf7;border-bottom:1px solid var(--bd)}
+  td{padding:12px 18px;border-bottom:1px solid #f0eee9;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer}tbody tr:hover td{background:#fbfaf7}
+  .w{display:flex;gap:12px;align-items:center}
+  .w .img{width:40px;height:50px;border-radius:4px;flex:none}
+  .w b{font-weight:600;display:block}
+  .w small{color:var(--tx2);font-size:12px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .p-pub{color:var(--ok);background:#2f7d4f14}.p-draft{color:var(--tx2);background:#0000000a}
+  .p-unl{color:var(--warn);background:#b7791f17}.p-pend{color:#2b5b9a;background:#2b5b9a14}
+  .handle{color:#c9c6bd;letter-spacing:-2px;cursor:grab}
+  .tx2{color:var(--tx2);font-size:13px}
+
+  /* admin edit */
+  .edit{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+  .drop{border:1.5px dashed #cfccc2;border-radius:12px;padding:28px;text-align:center;background:#fdfcfa;margin:18px}
+  .drop b{display:block;font-size:14px;margin-bottom:4px}
+  .drop small{color:var(--tx2)}
+  .up{margin:0 18px 18px;border:1px solid var(--bd);border-radius:10px;padding:14px}
+  .up .r{display:flex;justify-content:space-between;font-size:13px}
+  .prog{height:6px;background:#eeece6;border-radius:3px;margin:10px 0 12px;overflow:hidden}
+  .prog i{display:block;height:100%;width:72%;background:linear-gradient(90deg,#a8865a,#16150f)}
+  .diff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .diff div{background:#fafaf8;border-radius:8px;padding:10px 12px;font-size:12px;color:var(--tx2)}
+  .diff b{display:block;font-size:17px;color:var(--tx);margin-top:2px}
+  .diff .add b{color:var(--ok)}
+  .form{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f.full{grid-column:1/-1}
+  .f label{font-size:12px;color:var(--tx2);font-weight:500}
+  .f input,.f textarea,.f select{border:1px solid var(--bd);border-radius:8px;padding:9px 12px;font:inherit;font-size:13.5px;background:#fff;color:var(--tx)}
+  .f textarea{min-height:84px;resize:vertical;line-height:1.6}
+  .slug{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+  .slug span{background:#f5f4f0;padding:9px 10px;color:var(--tx2);font-size:13px;border-right:1px solid var(--bd)}
+  .slug input{border:0;flex:1}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips span{font-size:12px;border:1px solid var(--bd);border-radius:6px;padding:4px 8px}
+  .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:0 18px 18px}
+  .thumbs .img{aspect-ratio:1;border-radius:6px;cursor:pointer;outline:2px solid transparent;outline-offset:2px}
+  .thumbs .img.sel{outline-color:var(--tx)}
+  .side .panel+.panel{margin-top:16px}
+  .cover-prev .img{aspect-ratio:4/5}
+  .pubbox{padding:18px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);background:#f2f1ec;border-radius:9px;padding:3px;margin:10px 0 14px}
+  .seg span{text-align:center;font-size:12.5px;padding:7px 0;border-radius:7px;color:var(--tx2)}
+  .seg span.on{background:#fff;color:var(--tx);box-shadow:0 1px 2px #00000014;font-weight:500}
+  .pubbox .b.pri{width:100%;padding:11px;font-size:13.5px}
+  .pubbox .note{font-size:12px;color:var(--tx2);margin-top:10px;line-height:1.6}
+  .vers{list-style:none;padding:6px 0}
+  .vers li{display:flex;justify-content:space-between;align-items:center;padding:9px 18px;font-size:13px}
+  .vers li small{color:var(--tx2);display:block;font-size:12px}
+  .vers .live{font-size:11px;font-weight:600;color:var(--ok)}
+  .vers a{font-size:12px;color:var(--tx2);text-decoration:underline}
+
+  @media (max-width:900px){
+    .feature,.syn,.chap-h,.edit{grid-template-columns:1fr}.shelf,.cast-grid,.stats{grid-template-columns:1fr 1fr}
+    .wrap,.pub header{padding-left:24px;padding-right:24px}.whero h1{font-size:44px}.feature h1{font-size:38px}
+    .board .wide,.board .tall,.board .half{grid-column:span 12}.adm{grid-template-columns:1fr}.adm aside{display:none}.amain{padding:24px}
+  }
+</style>
+</head>
+<body>
+
+<div class="mock">
+  <button data-v="home" class="on">홈</button>
+  <button data-v="work">작품</button>
+  <button data-v="alist">관리자 · 목록</button>
+  <button data-v="aedit">관리자 · 편집</button>
+</div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<section class="view on pub" id="v-home">
+  <header><span class="brand">밤의 서재<small>Storyboards</small></span>
+    <nav><a>작품</a><a>소개</a><a>연락</a></nav></header>
+
+  <div class="wrap">
+    <article class="feature" data-go="work">
+      <div class="img g1"></div>
+      <div class="txt">
+        <span class="eyebrow">최신작 · 미스터리 장편</span>
+        <h1>등대지기의<br>마지막 겨울</h1>
+        <p>섬의 등대가 꺼진 밤, 실종된 형을 찾으러 온 동생은 마을 전체가 같은 거짓말을 하고 있다는 걸 알게 된다.</p>
+        <div class="meta"><span><b>12</b>챕터</span><span><b>48</b>장면</span><span><b>12.01</b>갱신</span></div>
+        <span class="arrow">작품 보기</span>
+      </div>
+    </article>
+
+    <div class="shelf-head">
+      <div><span class="eyebrow">Collection</span><h2>모든 작품</h2></div>
+      <div class="filters"><span class="on">전체</span><span>미스터리</span><span>SF</span><span>판타지</span><span>단편</span></div>
+    </div>
+
+    <div class="shelf">
+      <article class="card" data-go="work"><div class="frame"><div class="img g1"></div></div>
+        <div class="row"><span>미스터리 · 장편</span><span>2026</span></div>
+        <h3>등대지기의 마지막 겨울</h3><p>마을 전체가 같은 거짓말을 하는 섬, 꺼진 등대의 비밀.</p></article>
+      <article class="card" data-go="work"><div class="frame"><div class="img g2"></div></div>
+        <div class="row"><span>SF · 단편</span><span>2026</span></div>
+        <h3>궤도 위의 정원사</h3><p>폐기 예정 정거장에 남은 마지막 식물학자와, 그를 철거하러 온 로봇.</p></article>
+      <article class="card" data-go="work"><div class="frame"><div class="img g3"></div></div>
+        <div class="row"><span>판타지 · 연재중</span><span>2026</span></div>
+        <h3>숲이 이름을 잊은 날</h3><p>이름을 빼앗긴 숲의 정령과 기록관 견습생의 여정.</p></article>
+      <article class="card" data-go="work"><div class="frame"><div class="img g4"></div></div>
+        <div class="row"><span>드라마 · 중편</span><span>2025</span></div>
+        <h3>오후 네 시의 피아노</h3><p>조율사가 낡은 아파트에서 매일 같은 시각 울리는 피아노 소리를 쫓는다.</p></article>
+      <article class="card" data-go="work"><div class="frame"><div class="img g5"></div></div>
+        <div class="row"><span>로맨스 · 단편</span><span>2025</span></div>
+        <h3>사막의 우체국</h3><p>수취인이 없는 편지만 도착하는 우체국, 그리고 한 통의 답장.</p></article>
+      <article class="card" data-go="work"><div class="frame"><div class="img g6"></div></div>
+        <div class="row"><span>스릴러 · 장편</span><span>2025</span></div>
+        <h3>열세 번째 층</h3><p>엘리베이터 버튼에 없는 층에서 걸려온 호출.</p></article>
+    </div>
+  </div>
+  <footer><span>© 2026 밤의 서재</span><span>Storyboard Maker로 만든 이야기들</span></footer>
+</section>
+
+<!-- ═══════════ WORK ═══════════ -->
+<section class="view pub" id="v-work">
+  <div class="whero">
+    <div class="img g1"></div><div class="shade"></div>
+    <div class="topbar"><header><span class="brand" data-go="home" style="cursor:pointer">밤의 서재<small style="color:#cdc7b9">Storyboards</small></span>
+      <nav><a data-go="home" style="cursor:pointer">작품</a><a>소개</a><a>연락</a></nav></header></div>
+    <div class="in">
+      <span class="eyebrow">미스터리 · 장편</span>
+      <h1>등대지기의<br>마지막 겨울</h1>
+      <p>섬의 등대가 꺼진 밤, 실종된 형을 찾으러 온 동생은 마을 전체가 같은 거짓말을 하고 있다는 걸 알게 된다.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="facts"><div>장르<b>미스터리</b></div><div>분량<b>12장 · 48장면</b></div><div>분위기<b>고요, 서늘함</b></div><div>최종 갱신<b>2026. 12. 01</b></div></div>
+
+    <div class="syn">
+      <span class="eyebrow">Synopsis</span>
+      <div class="body">
+        <p>겨울 끝자락, 사진작가 도윤은 연락이 끊긴 형 도현을 찾아 남해의 작은 섬에 도착한다. 형은 이 섬 등대의 마지막 등대지기였다.</p>
+        <p>선착장의 어부도, 민박집 여주인 해순도, 섬의 유일한 경찰 강 순경도 형을 모른다고 말한다. 그러나 찢겨 나간 등대 일지의 마지막 세 쪽과 해순의 열쇠 꾸러미에 매달린 똑같은 열쇠 두 개가, 섬이 무언가를 숨기고 있음을 말해 준다.</p>
+      </div>
+    </div>
+
+    <section class="chap">
+      <div class="chap-h"><span class="no">01</span><div><h3>꺼진 불빛</h3><p>도윤이 섬에 도착한다. 선착장의 누구도 형의 이름을 모른다고 한다.</p></div></div>
+      <div class="board">
+        <figure class="wide"><div class="img g2"></div><figcaption><span>S1</span>해가 지기 전 마지막 배에서 내린 사람은 도윤 하나였다. 선착장 끝, 등대는 불이 꺼진 채 서 있었다.</figcaption></figure>
+        <figure class="tall"><div class="img g5"></div><figcaption><span>S2</span>어부들은 형의 사진을 한참 들여다보다가, 하나같이 고개를 저었다.</figcaption></figure>
+        <figure class="half"><div class="img g1"></div><figcaption><span>S3</span>해순은 방을 내주며 웃었다. 열쇠 꾸러미에서 같은 모양의 열쇠 두 개가 부딪혔다.</figcaption></figure>
+        <figure class="half"><div class="img g6"></div><figcaption><span>S4</span>자정 무렵, 꺼져 있던 등대에 아주 잠깐 불이 들어왔다.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="chap">
+      <div class="chap-h"><span class="no">02</span><div><h3>등대 일지</h3><p>등대에 오른 도윤은 마지막 세 쪽이 찢겨 나간 일지를 발견한다.</p></div></div>
+      <div class="board">
+        <figure class="tall"><div class="img g4"></div><figcaption><span>S1</span>나선 계단은 백열네 칸. 형은 매일 이 계단을 두 번 올랐다.</figcaption></figure>
+        <figure class="wide"><div class="img g3"></div><figcaption><span>S2</span>일지의 마지막 줄 — “오늘도 배는 오지 않았다. 그래도 불은 켠다.”</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="cast">
+      <span class="eyebrow">Characters</span>
+      <div class="cast-grid">
+        <div class="person"><div class="img g5"></div><h4>도윤</h4><div class="role">주인공</div><p>형이 보낸 마지막 엽서 한 장만 들고 섬에 온 사진작가.</p></div>
+        <div class="person"><div class="img g2"></div><h4>도현</h4><div class="role">실종된 등대지기</div><p>말수가 적고 기록을 남기는 사람. 일지는 그의 유일한 목소리였다.</p></div>
+        <div class="person"><div class="img g1"></div><h4>해순</h4><div class="role">민박집 주인</div><p>모두에게 친절하지만, 열쇠를 하나 더 가지고 있다.</p></div>
+        <div class="person"><div class="img g3"></div><h4>강 순경</h4><div class="role">섬의 경찰</div><p>섬에서 일어나는 모든 일을 알고, 아무것도 기록하지 않는다.</p></div>
+      </div>
+    </section>
+  </div>
+  <a class="next" data-go="home"><span class="eyebrow">다음 작품</span><h3>궤도 위의 정원사 →</h3></a>
+</section>
+
+<!-- ═══════════ ADMIN LIST ═══════════ -->
+<section class="view" id="v-alist">
+  <div class="adm">
+    <aside>
+      <span class="brand">밤의 서재 <small style="font-size:10px;letter-spacing:2px;color:#8a867b">ADMIN</small></span>
+      <a class="on"><span class="ico"></span>작품</a>
+      <a><span class="ico"></span>미디어</a>
+      <a><span class="ico"></span>사이트 설정</a>
+      <a data-go="home" style="cursor:pointer"><span class="ico"></span>사이트 보기 ↗</a>
+      <div class="sp"></div>
+      <div class="who"><i></i>관리자<br>로그아웃</div>
+    </aside>
+    <div class="amain">
+      <div class="atop"><div><div class="crumbs">관리자</div><h1>작품</h1></div>
+        <div><button class="b">순서 저장</button><button class="b pri" data-go="aedit">+ 새 작품</button></div></div>
+
+      <div class="stats">
+        <div class="stat"><small>공개 작품</small><b>4</b></div>
+        <div class="stat"><small>발행 대기 변경</small><b>2</b></div>
+        <div class="stat"><small>이미지 저장소</small><b>312 MB</b><div class="bar"><i style="width:31%"></i></div></div>
+        <div class="stat"><small>이번 달 전송량</small><b>8.4 GB</b><div class="bar"><i style="width:8%"></i></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>전체 6편</h2><input class="search" placeholder="제목·태그 검색"></div>
+        <table>
+          <thead><tr><th style="width:28px"></th><th>작품</th><th>상태</th><th>버전</th><th>장면</th><th>갱신</th></tr></thead>
+          <tbody>
+            <tr data-go="aedit"><td class="handle">⋮⋮</td><td><div class="w"><div class="img g1"></div><div><b>등대지기의 마지막 겨울</b><small>/w/lighthouse</small></div></div></td><td><span class="pill p-pend">변경 있음</span></td><td class="tx2">v12 → v13</td><td class="tx2">48</td><td class="tx2">오늘 14:20</td></tr>
+            <tr data-go="aedit"><td class="handle">⋮⋮</td><td><div class="w"><div class="img g2"></div><div><b>궤도 위의 정원사</b><small>/w/orbital-gardener</small></div></div></td><td><span class="pill p-pub">공개</span></td><td class="tx2">v5</td><td class="tx2">17</td><td class="tx2">11. 14</td></tr>
+            <tr data-go="aedit"><td class="handle">⋮⋮</td><td><div class="w"><div class="img g3"></div><div><b>숲이 이름을 잊은 날</b><small>/w/nameless-forest</small></div></div></td><td><span class="pill p-pub">공개</span></td><td class="tx2">v3</td><td class="tx2">11</td><td class="tx2">10. 30</td></tr>
+            <tr data-go="aedit"><td class="handle">⋮⋮</td><td><div class="w"><div class="img g4"></div><div><b>오후 네 시의 피아노</b><small>/w/four-pm-piano</small></div></div></td><td><span class="pill p-unl">링크 공개</span></td><td class="tx2">v2</td><td class="tx2">22</td><td class="tx2">09. 02</td></tr>
+            <tr data-go="aedit"><td class="handle">⋮⋮</td><td><div class="w"><div class="img g5"></div><div><b>사막의 우체국</b><small>/w/desert-post</small></div></div></td><td><span class="pill p-pub">공개</span></td><td class="tx2">v4</td><td class="tx2">9</td><td class="tx2">07. 18</td></tr>
+            <tr data-go="aedit"><td class="handle">⋮⋮</td><td><div class="w"><div class="img g6"></div><div><b>열세 번째 층</b><small>/w/thirteenth-floor</small></div></div></td><td><span class="pill p-draft">초안</span></td><td class="tx2">미발행</td><td class="tx2">31</td><td class="tx2">06. 03</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ADMIN EDIT ═══════════ -->
+<section class="view" id="v-aedit">
+  <div class="adm">
+    <aside>
+      <span class="brand">밤의 서재 <small style="font-size:10px;letter-spacing:2px;color:#8a867b">ADMIN</small></span>
+      <a class="on" data-go="alist" style="cursor:pointer"><span class="ico"></span>작품</a>
+      <a><span class="ico"></span>미디어</a>
+      <a><span class="ico"></span>사이트 설정</a>
+      <a data-go="work" style="cursor:pointer"><span class="ico"></span>사이트 보기 ↗</a>
+      <div class="sp"></div>
+      <div class="who"><i></i>관리자<br>로그아웃</div>
+    </aside>
+    <div class="amain">
+      <div class="atop"><div><div class="crumbs"><span data-go="alist" style="cursor:pointer">작품</span> / 등대지기의 마지막 겨울</div><h1>작품 편집</h1></div>
+        <div><button class="b" data-go="work">미리보기</button><button class="b">초안 저장</button></div></div>
+
+      <div class="edit">
+        <div>
+          <div class="panel">
+            <div class="panel-h"><h2>원고 번들 업로드</h2><span class="tx2">Storyboard Maker → 웹 공개용 내보내기</span></div>
+            <div class="drop"><b>.sbpub.zip 파일을 여기에 끌어다 놓기</b><small>브라우저에서 압축을 풀고 검증한 뒤 이미지를 바로 저장소로 올립니다</small></div>
+            <div class="up">
+              <div class="r"><b>lighthouse-2026-12-08.sbpub.zip</b><span class="tx2">이미지 업로드 37 / 52</span></div>
+              <div class="prog"><i></i></div>
+              <div class="diff">
+                <div class="add">챕터<b>+1</b></div>
+                <div class="add">장면<b>+4</b></div>
+                <div>수정된 장면<b>6</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-h"><h2>작품 정보</h2></div>
+            <div class="form">
+              <div class="f full"><label>제목</label><input value="등대지기의 마지막 겨울"></div>
+              <div class="f full"><label>주소</label><div class="slug"><span>story.mydomain.com/w/</span><input value="lighthouse"></div></div>
+              <div class="f full"><label>로그라인</label><textarea>섬의 등대가 꺼진 밤, 실종된 형을 찾으러 온 동생은 마을 전체가 같은 거짓말을 하고 있다는 걸 알게 된다.</textarea></div>
+              <div class="f"><label>장르</label><select><option>미스터리</option></select></div>
+              <div class="f"><label>분량</label><select><option>장편</option></select></div>
+              <div class="f full"><label>태그</label><div class="chips"><span>섬</span><span>형제</span><span>겨울</span><span>+ 추가</span></div></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-h"><h2>표지 이미지</h2><span class="tx2">장면 이미지 중에서 선택</span></div>
+            <div class="thumbs" style="padding-top:18px">
+              <div class="img g1 sel"></div><div class="img g2"></div><div class="img g5"></div><div class="img g6"></div><div class="img g4"></div><div class="img g3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="panel cover-prev"><div class="img g1"></div></div>
+          <div class="panel">
+            <div class="pubbox">
+              <h2 style="font-size:14px">공개 설정</h2>
+              <div class="seg"><span>초안</span><span class="on">공개</span><span>링크 공개</span></div>
+              <button class="b pri">v13 발행하기</button>
+              <p class="note">발행하면 작품 페이지와 홈이 몇 초 안에 다시 생성됩니다. 현재 공개 중: v12</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h2>버전 기록</h2></div>
+            <ul class="vers">
+              <li><div>v13 · 초안<small>3장 추가 · 오늘 14:20</small></div><a>비교</a></li>
+              <li><div>v12 <span class="live">● 공개 중</span><small>표지 교체 · 12. 01</small></div></li>
+              <li><div>v11<small>2장 장면 수정 · 11. 27</small></div><a>되돌리기</a></li>
+              <li><div>v10<small>11. 20</small></div><a>되돌리기</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function go(v){
+    document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+    document.querySelectorAll('.mock button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+    scrollTo(0,0);
+  }
+  document.querySelectorAll('.mock button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();go(el.dataset.go)}));
+  document.querySelectorAll('.seg span').forEach(s=>s.onclick=()=>{s.parentNode.querySelectorAll('span').forEach(x=>x.classList.remove('on'));s.classList.add('on')});
+  document.querySelectorAll('.thumbs .img').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.thumbs .img').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');
+    document.querySelector('.cover-prev .img').className='img '+[...t.classList].find(c=>/^g\d/.test(c));
+  });
+</script>
+</body>
+</html>

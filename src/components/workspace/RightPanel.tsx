@@ -499,6 +499,14 @@ export function RightPanel({
           <a className="btn hover:text-ink" href={`/api/projects/${b.project.id}/export?format=json`} download>
             JSON 백업
           </a>
+          <a
+            className="btn hover:text-ink"
+            href={`/api/projects/${b.project.id}/export-web`}
+            download
+            title="공개 사이트 관리자 페이지에 올릴 .sbpub.zip (원고 원문·AI 기록 제외, 선택된 장면 이미지 포함)"
+          >
+            웹 공개용 내보내기
+          </a>
         </div>
       </section>
     </aside>
