@@ -1,6 +1,7 @@
 /**
  * 웹 공개용 변환 (docs/05 §7-1). ProjectBundle → PublishedSnapshot + 포함할 이미지 목록.
- * 공개 허용 필드만 골라 담는다(화이트리스트). rawText·원고 본문·evidence·prompt·작업 기록은 절대 넣지 않는다.
+ * 공개 허용 필드만 골라 담는다(화이트리스트). 장 본문은 채택된 현재 원고만 text 로 넣고,
+ * rawText(원작 원문)·evidence·prompt·작업 기록은 절대 넣지 않는다.
  */
 import type { ProjectBundle } from "./types";
 import { ROLE_LABEL } from "./labels";
@@ -14,7 +15,12 @@ export interface PublishImage {
 
 const cut = (s: string | null | undefined, max: number) => (s ?? "").trim().slice(0, max);
 
-export function toPublishedSnapshot(b: ProjectBundle, exportedAt = new Date().toISOString()): { snapshot: PublishedSnapshotT; images: PublishImage[] } {
+export function toPublishedSnapshot(
+  b: ProjectBundle,
+  exportedAt = new Date().toISOString(),
+  /** 장 id → 현재 원고 본문 */
+  texts: Record<string, string> = {},
+): { snapshot: PublishedSnapshotT; images: PublishImage[] } {
   const images = new Map<string, PublishImage>();
   const img = (assetId: string | null | undefined) => {
     if (!assetId) return null;
@@ -41,6 +47,7 @@ export function toPublishedSnapshot(b: ProjectBundle, exportedAt = new Date().to
       no: i + 1,
       title: cut(c.title, 200),
       summary: cut(c.summary, 4000),
+      ...(texts[c.id]?.trim() ? { text: cut(texts[c.id], 200000) } : {}),
       scenes: b.scenes
         .filter((s) => s.chapterId === c.id)
         .sort((x, y) => x.orderIndex - y.orderIndex)

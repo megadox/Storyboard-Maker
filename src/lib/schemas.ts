@@ -238,6 +238,8 @@ export const PublishedSnapshot = z.object({
     no: z.number().int().min(1),
     title: z.string().max(200),
     summary: z.string().max(4000),
+    /** 장 본문(공개 원고). 문단은 빈 줄로 구분 */
+    text: z.string().max(200000).optional(),
     scenes: z.array(z.object({
       no: z.number().int().min(1),
       title: z.string().max(200),

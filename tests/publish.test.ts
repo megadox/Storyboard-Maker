@@ -44,6 +44,12 @@ describe("toPublishedSnapshot", () => {
     expect(snapshot.characters[0]).toEqual({ name: "도윤", role: expect.any(String), description: "사진작가", image: "images/a9.png" });
     expect(images.map((i) => i.assetId).sort()).toEqual(["a1", "a9"]);
   });
+  it("채택된 장 본문만 text 로 담고, 본문이 없는 장은 text 를 생략한다", () => {
+    const { snapshot } = toPublishedSnapshot(bundle(), undefined, { k1: "첫 문단\n\n둘째 문단", k2: "   " });
+    expect(snapshot.chapters[0].text).toBe("첫 문단\n\n둘째 문단");
+    expect("text" in snapshot.chapters[1]).toBe(false);
+    expect(JSON.stringify(snapshot)).not.toContain("원고 원문");
+  });
 });
 
 describe("makeZip", () => {

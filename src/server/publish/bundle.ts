@@ -3,10 +3,16 @@ import fs from "node:fs";
 import { toPublishedSnapshot } from "@/lib/publish";
 import type { ProjectBundle } from "@/lib/types";
 import { assetFilePath } from "../repo/media";
+import { getCurrentManuscript } from "../repo/manuscripts";
 import { makeZip, type ZipEntry } from "./zip";
 
 export function buildWebBundle(b: ProjectBundle): { zip: Buffer; missing: number } {
-  const { snapshot, images } = toPublishedSnapshot(b);
+  const texts: Record<string, string> = {};
+  for (const c of b.chapters) {
+    const m = c.currentManuscriptId ? getCurrentManuscript(c.id) : null;
+    if (m?.body) texts[c.id] = m.body;
+  }
+  const { snapshot, images } = toPublishedSnapshot(b, undefined, texts);
   const entries: ZipEntry[] = [];
   const missingPaths = new Set<string>();
   for (const im of images) {
