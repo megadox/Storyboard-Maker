@@ -4,6 +4,7 @@
  * - 목표 분량이 1회 상한을 넘으면 파트로 나눠 이어 쓰고 한 버전으로 저장한다.
  * - 한 장이 실패하면 멈춘다. 이미 쓴 장은 남고, 같은 요청을 다시 보내면 실패한 장부터 이어진다.
  */
+import { normalizeSceneBreaks } from "@/lib/scene-break";
 import { callStructured, resolveProvider } from "../ai/call";
 import { resummarizePrompt, rewritePrompt, writePrompt } from "../ai/prompts";
 import { AiError, cancelledError } from "../ai/types";
@@ -136,7 +137,7 @@ export async function writeChapter(data: ProjectWriteData, ch: Chapter, runId: s
     cachedAll &&= r.cached;
   }
   if (signal?.aborted) throw cancelledError();
-  const body = bodies.join("\n\n");
+  const body = normalizeSceneBreaks(bodies.join("\n\n"));
   // 원고가 비어 있던 장만 바로 현재 원고로 (docs/02 §6 원칙). 실행 중에 작가가 써 넣었을 수도 있어 다시 읽는다.
   const fresh = getChapter(ch.id);
   const makeCurrent = !fresh?.currentManuscriptId;

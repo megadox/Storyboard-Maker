@@ -47,6 +47,8 @@ export interface WriteContext {
   meta: string;
   map: string;
   card: string;
+  /** 이 장의 씬 수 (본문에 씬 구분선을 넣는 기준) */
+  sceneCount: number;
   cast: string;
   relations: RelationLine[];
   events: string;
@@ -191,7 +193,7 @@ export function buildWriteContext(input: WriteContextInput): WriteContext {
   const contextHash = encodeHash(hashParts);
   const styleSample = style.useSourceAsSample && input.sourceSample ? Array.from(input.sourceSample).slice(0, 1500).join("") : null;
 
-  return { chapterNo: k, chapter, actName, pov: { mode: style.pov, resolved, characterName: povName }, meta, map, card: cardWithScenes, cast, relations, events: evs, prev, prevMissing, prevCardSummary, next, styleSample, hashParts, contextHash };
+  return { chapterNo: k, chapter, actName, pov: { mode: style.pov, resolved, characterName: povName }, meta, map, card: cardWithScenes, sceneCount: scenes.length, cast, relations, events: evs, prev, prevMissing, prevCardSummary, next, styleSample, hashParts, contextHash };
 }
 
 const firstLine = (t: string) => {

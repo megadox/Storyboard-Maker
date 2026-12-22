@@ -4,6 +4,7 @@
  * rawText(원작 원문)·evidence·prompt·작업 기록은 절대 넣지 않는다.
  */
 import type { ProjectBundle } from "./types";
+import { normalizeSceneBreaks } from "./scene-break";
 import { ROLE_LABEL } from "./labels";
 import { PublishedSnapshot, type PublishedSnapshotT } from "./schemas";
 
@@ -47,7 +48,7 @@ export function toPublishedSnapshot(
       no: i + 1,
       title: cut(c.title, 200),
       summary: cut(c.summary, 4000),
-      ...(texts[c.id]?.trim() ? { text: cut(texts[c.id], 200000) } : {}),
+      ...(texts[c.id]?.trim() ? { text: cut(normalizeSceneBreaks(texts[c.id]), 200000) } : {}),
       scenes: b.scenes
         .filter((s) => s.chapterId === c.id)
         .sort((x, y) => x.orderIndex - y.orderIndex)

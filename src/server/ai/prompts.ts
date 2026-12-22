@@ -4,6 +4,7 @@
  */
 import type { StyleSettings, TemplateType } from "@/lib/types";
 import type { WriteContext } from "../pipeline/write-context";
+import { SCENE_BREAK } from "@/lib/scene-break";
 import type { DeriveContext } from "../pipeline/derive-context";
 
 export const PROMPT_VERSION = "2026-11-26.1";
@@ -248,6 +249,11 @@ export function writePrompt(ctx: WriteContext, style: StyleSettings, part: Write
       "",
       "## 출력 규칙",
       "- body: 본문만 씁니다. 장 번호·제목·머리말·해설을 넣지 않습니다. 문단은 빈 줄 하나로 구분합니다.",
+      ...(ctx.sceneCount > 1
+        ? [
+            `- 씬 구분: 이 장의 씬 ${ctx.sceneCount}개를 순서대로 쓰고, 다음 씬이 시작되는 곳마다 \`${SCENE_BREAK}\` 한 글자만 있는 문단을 넣습니다 (장 전체에 ${ctx.sceneCount - 1}개). 첫 씬 앞과 본문 끝에는 넣지 않습니다.${part.total > 1 ? " 앞 파트에서 이미 시작된 씬에는 다시 넣지 않고, 이 파트 안에서 새 씬이 시작될 때만 넣습니다(파트 첫머리에서 새 씬이 시작되면 맨 앞에 넣습니다)." : ""}`,
+          ]
+        : []),
       last
         ? "- summary: 이 장 전체의 줄거리를 다음 장 작가가 이어 쓸 수 있게 500자 이내로 요약합니다."
         : "- summary: 이번 파트의 줄거리를 300자 이내로 요약합니다.",
@@ -281,6 +287,7 @@ export function rewritePrompt(ctx: WriteContext, style: StyleSettings, args: { b
       "",
       "## 출력 규칙",
       "- body: 고칠 구간을 대체할 텍스트만 씁니다. 앞뒤 문장을 반복하지 않습니다.",
+      `- 구간 안에 \`${SCENE_BREAK}\` 한 글자만 있는 문단(씬 구분선)이 있으면 같은 흐름 위치에 그대로 남깁니다. 새로 넣거나 지우지 않습니다.`,
       "- summary: 무엇을 어떻게 바꿨는지 한두 문장.",
       "- endState: 이 구간 끝 시점의 상태(바뀐 것이 없으면 '변화 없음').",
       "- deviations: 장 카드와 달라진 점. 없으면 빈 배열.",

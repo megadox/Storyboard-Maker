@@ -1,3 +1,4 @@
+import type { Scene } from "@/lib/types";
 /** 본문 집필 (docs/02 §6.7 AC) — mock 제공자, 임시 DB */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { useTempDb, waitForRun } from "./helpers";
@@ -75,6 +76,20 @@ describe("집필 컨텍스트 (A16)", () => {
     expect(prompt).not.toContain("첫 문단이다");
     expect(prompt).toMatch(/^장 제목: 역류/m);
     expect(prompt).toContain("목표 분량: 약 3,000자");
+  });
+
+  it("씬이 여럿인 장은 씬 구분선(＊) 규칙을 프롬프트에 넣고, 씬이 없으면 넣지 않는다", () => {
+    const { p, chapters } = setup();
+    const data = getProjectBundle(p.id)!;
+    const base = { project: data.project, style: getStyle(p.id), acts: [], chapters: listChapters(p.id), characters: data.characters, relationships: data.relationships, events: data.events, chapterId: chapters[0].id, prev: null };
+    const scenes = [0, 1, 2].map((i) => ({ id: `s${i}`, chapterId: chapters[0].id, orderIndex: i, title: `씬${i}`, summary: "", psychology: "", setting: "", narrative: "" })) as unknown as Scene[];
+    const withScenes = buildWriteContext({ ...base, scenes });
+    expect(withScenes.sceneCount).toBe(3);
+    const prompt = writePrompt(withScenes, getStyle(p.id), { index: 0, total: 1, targetChars: 3000, previousParts: null }, "").prompt;
+    expect(prompt).toContain("`＊` 한 글자만 있는 문단");
+    expect(prompt).toContain("장 전체에 2개");
+    const none = writePrompt(buildWriteContext(base), getStyle(p.id), { index: 0, total: 1, targetChars: 3000, previousParts: null }, "").prompt;
+    expect(none).not.toContain("씬 구분");
   });
 
   it("AC3: 숨겨진 관계는 드러나는 장 전에는 '명시 금지', 그 뒤에는 일반 관계", () => {
