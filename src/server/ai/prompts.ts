@@ -221,10 +221,13 @@ export interface WritePart {
   targetChars: number;
   /** 이 장 앞 파트 본문 끝부분 + 앞 파트들 요약 */
   previousParts: { tail: string; summaries: string[] } | null;
+  /** 앞 파트들에 이미 넣은 씬 구분선 수 */
+  usedBreaks?: number;
 }
 
 export function writePrompt(ctx: WriteContext, style: StyleSettings, part: WritePart, instruction: string) {
   const last = part.index === part.total - 1;
+  const breaksLeft = Math.max(0, ctx.sceneCount - 1 - (part.usedBreaks ?? 0));
   const partNote = part.total > 1 ? ` 이 장은 ${part.total}개 파트로 나눠 쓰며, 지금은 ${part.index + 1}번째 파트입니다.${last ? " 이번 파트에서 장을 마무리합니다." : " 이번 파트에서 장을 끝내지 말고 다음 파트로 자연스럽게 이어지게 멈춥니다."}` : "";
   const prevBlock = ctx.prev
     ? ["## 앞 장에서 이어지는 지점", `앞 장 요약: ${ctx.prev.summary}`, `앞 장 끝 상태: ${ctx.prev.endState}`, "앞 장 마지막 부분:", `<앞장끝>\n${ctx.prev.tail}\n</앞장끝>`]
@@ -251,7 +254,7 @@ export function writePrompt(ctx: WriteContext, style: StyleSettings, part: Write
       "- body: 본문만 씁니다. 장 번호·제목·머리말·해설을 넣지 않습니다. 문단은 빈 줄 하나로 구분합니다.",
       ...(ctx.sceneCount > 1
         ? [
-            `- 씬 구분: 이 장의 씬 ${ctx.sceneCount}개를 순서대로 쓰고, 다음 씬이 시작되는 곳마다 \`${SCENE_BREAK}\` 한 글자만 있는 문단을 넣습니다 (장 전체에 ${ctx.sceneCount - 1}개). 첫 씬 앞과 본문 끝에는 넣지 않습니다.${part.total > 1 ? " 앞 파트에서 이미 시작된 씬에는 다시 넣지 않고, 이 파트 안에서 새 씬이 시작될 때만 넣습니다(파트 첫머리에서 새 씬이 시작되면 맨 앞에 넣습니다)." : ""}`,
+            `- 씬 구분: 이 장의 씬 ${ctx.sceneCount}개를 순서대로 쓰고, 다음 씬이 시작되는 곳마다 \`${SCENE_BREAK}\` 한 글자만 있는 문단을 넣습니다 (장 전체에 ${ctx.sceneCount - 1}개). 첫 씬 앞과 본문 끝에는 넣지 않습니다.${part.total > 1 ? " 앞 파트에서 이미 시작된 씬에는 다시 넣지 않고, 이 파트 안에서 새 씬이 시작될 때만 넣습니다(파트 첫머리에서 새 씬이 시작되면 맨 앞에 넣습니다)." + ` 이번 파트에 넣을 구분선: ${last ? "정확히" : "최대"} ${breaksLeft}개.` : ""}`,
           ]
         : []),
       last

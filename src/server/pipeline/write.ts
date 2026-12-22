@@ -4,7 +4,7 @@
  * - 목표 분량이 1회 상한을 넘으면 파트로 나눠 이어 쓰고 한 버전으로 저장한다.
  * - 한 장이 실패하면 멈춘다. 이미 쓴 장은 남고, 같은 요청을 다시 보내면 실패한 장부터 이어진다.
  */
-import { normalizeSceneBreaks } from "@/lib/scene-break";
+import { countSceneBreaks, normalizeSceneBreaks, sceneBreakIssue } from "@/lib/scene-break";
 import { callStructured, resolveProvider } from "../ai/call";
 import { resummarizePrompt, rewritePrompt, writePrompt } from "../ai/prompts";
 import { AiError, cancelledError } from "../ai/types";
@@ -115,6 +115,9 @@ export async function writeChapter(data: ProjectWriteData, ch: Chapter, runId: s
   const base = { step: "write" as const, chapterId: ch.id, chapterNo: ctx.chapterNo, parts: targets.length };
   emit(runId, { type: "step", data: { ...base, status: "running", part: 1, detail: ctx.prevMissing ? "앞 장 원고 없음 — 카드 요약 사용" : undefined } });
 
+  /** 씬이 N개면 구분선 N-1개. 씬이 하나 이하인 장은 검사하지 않는다 */
+  const needBreaks = ctx.sceneCount > 1 ? ctx.sceneCount - 1 : null;
+  let usedBreaks = 0;
   const bodies: string[] = [];
   const summaries: string[] = [];
   const deviations = new Set<string>();
@@ -126,9 +129,15 @@ export async function writeChapter(data: ProjectWriteData, ch: Chapter, runId: s
     if (signal?.aborted) throw cancelledError();
     if (i > 0) emit(runId, { type: "step", data: { ...base, status: "running", part: i + 1 } });
     const previousParts = i > 0 ? { tail: tailAtSentence(bodies.join("\n\n")), summaries } : null;
-    const p = writePrompt(ctx, data.style, { index: i, total: targets.length, targetChars: targets[i], previousParts }, instruction);
-    const r = await callStructured({ project: data.project, runId, kind: "write", step: "write", ...p, useCache, signal, validate: (d) => lengthIssue(d.body, targets[i]) });
+    const p = writePrompt(ctx, data.style, { index: i, total: targets.length, targetChars: targets[i], previousParts, usedBreaks }, instruction);
+    const remaining = needBreaks === null ? null : Math.max(0, needBreaks - usedBreaks);
+    const r = await callStructured({
+      project: data.project, runId, kind: "write", step: "write", ...p, useCache, signal,
+      validate: (d) => lengthIssue(d.body, targets[i]),
+      prefer: remaining === null ? undefined : (d) => sceneBreakIssue(d.body, remaining, { first: i === 0, last: i === targets.length - 1 }),
+    });
     bodies.push(r.data.body.trim());
+    usedBreaks += countSceneBreaks(r.data.body);
     summaries.push(r.data.summary);
     r.data.deviations.forEach((d) => deviations.add(d));
     last = { summary: r.data.summary, endState: r.data.endState };
@@ -147,8 +156,11 @@ export async function writeChapter(data: ProjectWriteData, ch: Chapter, runId: s
   );
   const total = data.style.targetCharsPerChapter;
   const over = m.charCount > total * MAX_LENGTH_RATIO ? `목표보다 깁니다 (${m.charCount.toLocaleString()}자 / 목표 ${total.toLocaleString()}자)` : undefined;
+  const breaks = countSceneBreaks(body);
+  const breakNote = needBreaks !== null && breaks !== needBreaks ? `씬 구분선이 맞지 않습니다 (${breaks}개 / 필요 ${needBreaks}개). 원고에서 ＊ 줄을 직접 고쳐 주세요` : undefined;
+  const detail = [over, breakNote].filter(Boolean).join(" · ") || undefined;
   emit(runId, { type: "partial", data: { manuscript: { id: m.id, chapterId: ch.id, version: m.version, charCount: m.charCount, current: makeCurrent } } });
-  emit(runId, { type: "step", data: { ...base, status: cachedAll ? "cached" : "done", detail: over, counts: { chars: m.charCount, version: m.version } } });
+  emit(runId, { type: "step", data: { ...base, status: cachedAll ? "cached" : "done", detail, counts: { chars: m.charCount, version: m.version } } });
   return m;
 }
 

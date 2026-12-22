@@ -1,3 +1,4 @@
+import { SCENE_BREAK } from "@/lib/scene-break";
 import fs from "node:fs";
 import path from "node:path";
 import { AiError, cancelledError, type GenerateRequest, type LlmProvider } from "../types";
@@ -60,6 +61,20 @@ function stretch(body: string, target: number) {
   return out.join("\n\n");
 }
 
+/**
+ * 프롬프트가 요구한 만큼 씬 구분선을 문단 사이에 고르게 넣는다.
+ * MOCK_BREAKS=once 는 첫 시도에서만, always 는 재시도에서도 구분선을 빠뜨린다.
+ */
+function withBreaks(body: string, prompt: string): string {
+  const need = Number((prompt.match(/이번 파트에 넣을 구분선: 정확히 (\d+)개/) ?? prompt.match(/장 전체에 (\d+)개/))?.[1] ?? 0);
+  const partial = /이번 파트에 넣을 구분선: 최대/.test(prompt);
+  const mode = process.env.MOCK_BREAKS;
+  if (!need || partial || mode === "always" || (mode === "once" && !prompt.includes("씬 구분선 개수 불일치"))) return body;
+  const ps = body.split("\n\n");
+  const at = new Set(Array.from({ length: need }, (_, k) => Math.max(k + 1, Math.floor(((k + 1) * ps.length) / (need + 1)))));
+  return ps.flatMap((p, i) => (at.has(i) ? [SCENE_BREAK, p] : [p])).join("\n\n");
+}
+
 export const mockProvider: LlmProvider = {
   id: "mock",
   async generateStructured(req: GenerateRequest) {
@@ -77,6 +92,7 @@ export const mockProvider: LlmProvider = {
       const target = Number(req.prompt.match(/목표 분량: 약 ([\d,]+)자/)?.[1]?.replaceAll(",", "") ?? 0);
       const d = JSON.parse(JSON.stringify(data).replaceAll("{{CHAPTER_TITLE}}", title.replaceAll('"', "'"))) as { body: string };
       if (target > 0) d.body = stretch(d.body, target);
+      if (req.step === "write") d.body = withBreaks(d.body, req.prompt);
       data = d;
     }
     if (req.step === "derive") {

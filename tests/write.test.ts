@@ -5,6 +5,8 @@ import { useTempDb, waitForRun } from "./helpers";
 import { createProject, getProjectBundle } from "@/server/repo/projects";
 import { createChapter, createCharacter, createEvent, createRelationship, listChapters, updateChapter } from "@/server/repo/entities";
 import { countManuscripts, getCurrentManuscript, getStyle, listChapterVersions, listProjectManuscripts, saveStyle } from "@/server/repo/manuscripts";
+import { addScene } from "@/server/repo/scenes";
+import { countSceneBreaks } from "@/lib/scene-break";
 import { listRunJobs } from "@/server/repo/jobs";
 import { manuscriptOverview, saveEdit, makeCurrent, deviationsToSuggestion, EDIT_MERGE_MS } from "@/server/manuscripts";
 import { partTargets, resummarize, startRewrite, startWrite } from "@/server/pipeline/write";
@@ -21,7 +23,7 @@ beforeAll(() => {
 });
 afterAll(() => env.cleanup());
 afterEach(() => {
-  for (const k of ["MOCK_FAIL_STEP", "MOCK_FAIL_MATCH", "MOCK_FAIL_ALWAYS", "MOCK_DELAY_MS"]) delete process.env[k];
+  for (const k of ["MOCK_FAIL_STEP", "MOCK_FAIL_MATCH", "MOCK_FAIL_ALWAYS", "MOCK_DELAY_MS", "MOCK_BREAKS"]) delete process.env[k];
 });
 
 let seq = 0;
@@ -151,6 +153,40 @@ describe("집필 작업 (A17·A18)", () => {
     const m = getCurrentManuscript(ch.id)!;
     expect(m.charCount).toBeGreaterThanOrEqual(8000);
     expect(m.body.split("\n\n").length).toBeGreaterThan(4);
+  });
+
+  describe("씬 구분선 개수 검사", () => {
+    async function run(mode: string | null, targetChars = 3000) {
+      const { p, chapters } = setup(targetChars);
+      for (const title of ["하나", "둘", "셋"]) addScene(p.id, chapters[0].id, { title });
+      if (mode) process.env.MOCK_BREAKS = mode;
+      const { runId, history } = await write(p.id, { chapterIds: [chapters[0].id] });
+      expect(history.find((e) => e.type === "error")).toBeUndefined();
+      const jobs = listRunJobs(runId).filter((j) => j.step === "write");
+      return { jobs, body: getCurrentManuscript(chapters[0].id)!.body, last: stepEvents(history).at(-1)! };
+    }
+    it("맞으면 한 번에 끝난다", async () => {
+      const { jobs, body, last } = await run(null);
+      expect(jobs[0].attempts).toBe(1);
+      expect(countSceneBreaks(body)).toBe(2);
+      expect(last.detail ?? "").not.toContain("구분선");
+    });
+    it("빠뜨리면 자동으로 다시 생성한다", async () => {
+      const { jobs, body } = await run("once");
+      expect(jobs[0].attempts).toBe(2);
+      expect(countSceneBreaks(body)).toBe(2);
+    });
+    it("끝까지 안 맞아도 원고는 저장하고 알린다", async () => {
+      const { jobs, body, last } = await run("always");
+      expect(jobs[0]).toMatchObject({ attempts: 3, status: "done" });
+      expect(countSceneBreaks(body)).toBe(0);
+      expect(last.detail).toContain("0개 / 필요 2개");
+    });
+    it("파트로 나눠 쓰면 마지막 파트에서 남은 개수를 채운다", async () => {
+      const { jobs, body } = await run("once", 8000);
+      expect(jobs.map((j) => j.attempts)).toEqual([1, 2]);
+      expect(countSceneBreaks(body)).toBe(2);
+    });
   });
 
   it("AC5: 깨진 JSON 재시도(attempts=2), 계속 실패하면 그 장에서 멈추고 재요청 시 이어진다", async () => {

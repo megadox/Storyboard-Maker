@@ -52,6 +52,11 @@ export interface CallOptions<S extends LlmStep> {
   onAttempt?: (attempt: number) => void;
   /** 스키마 통과 후 추가 로컬 검증. 문제가 있으면 메시지를 돌려주고, 그 메시지로 재시도한다 (예: 분량 부족) */
   validate?: (data: z.infer<(typeof STEP_SCHEMAS)[S]>) => string | null;
+  /**
+   * 되도록 지킬 조건. validate 처럼 메시지로 재시도하지만, 끝까지 못 지켜도 실패시키지 않고
+   * 마지막으로 validate 를 통과한 결과를 쓴다 (예: 씬 구분선 개수)
+   */
+  prefer?: (data: z.infer<(typeof STEP_SCHEMAS)[S]>) => string | null;
   signal?: AbortSignal;
 }
 
@@ -85,7 +90,7 @@ export async function callStructured<S extends LlmStep>(opts: CallOptions<S>): P
     const cached = findCachedOutput(inputHash);
     if (cached !== undefined) {
       const parsed = schema.safeParse(cached);
-      if (parsed.success && !opts.validate?.(parsed.data as never)) {
+      if (parsed.success && !opts.validate?.(parsed.data as never) && !opts.prefer?.(parsed.data as never)) {
         finishJob(jobId, { status: "cached", provider, model, attempts: 0, durationMs: 0 });
         return { data: parsed.data as never, cached: true, provider, model, attempts: 0, durationMs: 0 };
       }
@@ -98,6 +103,7 @@ export async function callStructured<S extends LlmStep>(opts: CallOptions<S>): P
   const maxAttempts = 1 + settings.cli.retries;
   let prompt = opts.prompt;
   let lastErr: AiError | null = null;
+  let fallback: { data: unknown; model: string } | null = null;
   let inputTokens = 0;
   let outputTokens = 0;
   let attempt = 0;
@@ -124,7 +130,10 @@ export async function callStructured<S extends LlmStep>(opts: CallOptions<S>): P
         inputTokens += res.usage?.inputTokens ?? 0;
         outputTokens += res.usage?.outputTokens ?? 0;
         const parsed = schema.safeParse(res.data);
-        const localIssue = parsed.success ? (opts.validate?.(parsed.data as never) ?? null) : null;
+        const hardIssue = parsed.success ? (opts.validate?.(parsed.data as never) ?? null) : null;
+        const softIssue = parsed.success && !hardIssue ? (opts.prefer?.(parsed.data as never) ?? null) : null;
+        if (softIssue) fallback = { data: parsed.data, model: res.model || model };
+        const localIssue = hardIssue ?? softIssue;
         if (parsed.success && !localIssue) {
           const durationMs = Date.now() - started;
           finishJob(jobId, { status: "done", provider, model: res.model || model, inputTokens, outputTokens, durationMs, attempts: attempt, output: parsed.data });
@@ -140,6 +149,12 @@ export async function callStructured<S extends LlmStep>(opts: CallOptions<S>): P
     }
   } finally {
     release();
+  }
+  if (fallback && lastErr?.code !== "CANCELLED") {
+    const durationMs = Date.now() - started;
+    const attempts = Math.min(attempt, maxAttempts);
+    finishJob(jobId, { status: "done", provider, model: fallback.model, inputTokens, outputTokens, durationMs, attempts, output: fallback.data });
+    return { data: fallback.data as never, cached: false, provider, model: fallback.model, attempts, durationMs };
   }
   const err = lastErr ?? new AiError("INTERNAL", "알 수 없는 오류");
   finishJob(jobId, { status: "failed", provider, model, inputTokens, outputTokens, durationMs: Date.now() - started, attempts: Math.min(attempt, maxAttempts), error: `${err.code}: ${err.message}` });
