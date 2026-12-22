@@ -39,6 +39,26 @@ export function sceneBreakIssue(body: string, remaining: number, part: { first: 
   return misplaced ? `씬 구분선 위치 오류: ${rule}은 씬과 씬 사이에만 넣습니다. 첫 씬 앞, 본문 끝, 연속된 자리에는 넣지 않습니다.` : null;
 }
 
+/**
+ * 구간을 바꿔 끼운 본문. 구간 양끝의 빈 줄은 지켜서 앞뒤 구분선이 문장에 붙지 않게 한다.
+ */
+export function replaceSegment(body: string, start: number, end: number, text: string) {
+  const segment = body.slice(start, end);
+  const lead = segment.match(/^\s*/)![0];
+  const tail = segment.trim() ? segment.match(/\s*$/)![0] : "";
+  const core = countSceneBreaks(text) ? normalizeSceneBreaks(text) : text.trim();
+  const replacement = lead + core + tail;
+  return { replacement, body: body.slice(0, start) + replacement + body.slice(end) };
+}
+
+/** 구간 다시 쓰기의 구분선 검사: 바꿔 끼운 뒤에도 장 전체 구분선 수가 그대로여야 한다 */
+export function rewriteBreakIssue(body: string, start: number, end: number, text: string): string | null {
+  const diff = countSceneBreaks(replaceSegment(body, start, end, text).body) - countSceneBreaks(body);
+  if (diff === 0) return null;
+  const need = countSceneBreaks(body.slice(start, end));
+  return `씬 구분선 개수 불일치: ${need + diff}개/필요 ${need}개. ${need ? `\`${SCENE_BREAK}\` 한 글자만 있는 문단을 원래 흐름 위치에 정확히 ${need}개 남겨` : `\`${SCENE_BREAK}\` 문단을 넣지 말고`} 구간을 다시 써 주세요.`;
+}
+
 /** 본문을 씬 단위 문단 묶음으로 나눈다. 구분선이 없으면 한 덩어리 */
 export function splitScenes(body: string): string[][] {
   const out: string[][] = [[]];

@@ -4,7 +4,7 @@
  */
 import type { StyleSettings, TemplateType } from "@/lib/types";
 import type { WriteContext } from "../pipeline/write-context";
-import { SCENE_BREAK } from "@/lib/scene-break";
+import { countSceneBreaks, SCENE_BREAK } from "@/lib/scene-break";
 import type { DeriveContext } from "../pipeline/derive-context";
 
 export const PROMPT_VERSION = "2026-11-26.1";
@@ -290,7 +290,7 @@ export function rewritePrompt(ctx: WriteContext, style: StyleSettings, args: { b
       "",
       "## 출력 규칙",
       "- body: 고칠 구간을 대체할 텍스트만 씁니다. 앞뒤 문장을 반복하지 않습니다.",
-      `- 구간 안에 \`${SCENE_BREAK}\` 한 글자만 있는 문단(씬 구분선)이 있으면 같은 흐름 위치에 그대로 남깁니다. 새로 넣거나 지우지 않습니다.`,
+      `- 구간 안에 \`${SCENE_BREAK}\` 한 글자만 있는 문단(씬 구분선)이 있으면 같은 흐름 위치에 그대로 남깁니다. 새로 넣거나 지우지 않습니다. 이 구간의 구분선: ${countSceneBreaks(args.segment)}개.`,
       "- summary: 무엇을 어떻게 바꿨는지 한두 문장.",
       "- endState: 이 구간 끝 시점의 상태(바뀐 것이 없으면 '변화 없음').",
       "- deviations: 장 카드와 달라진 점. 없으면 빈 배열.",

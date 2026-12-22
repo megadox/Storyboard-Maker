@@ -4,7 +4,7 @@
  * - 목표 분량이 1회 상한을 넘으면 파트로 나눠 이어 쓰고 한 버전으로 저장한다.
  * - 한 장이 실패하면 멈춘다. 이미 쓴 장은 남고, 같은 요청을 다시 보내면 실패한 장부터 이어진다.
  */
-import { countSceneBreaks, normalizeSceneBreaks, sceneBreakIssue } from "@/lib/scene-break";
+import { countSceneBreaks, normalizeSceneBreaks, replaceSegment, rewriteBreakIssue, sceneBreakIssue } from "@/lib/scene-break";
 import { callStructured, resolveProvider } from "../ai/call";
 import { resummarizePrompt, rewritePrompt, writePrompt } from "../ai/prompts";
 import { AiError, cancelledError } from "../ai/types";
@@ -196,9 +196,11 @@ async function runRewrite(projectId: string, runId: string, ch: Chapter, cur: Ma
     emit(runId, { type: "step", data: { step: "rewrite", status: "running", chapterId: ch.id, chapterNo: ctx.chapterNo } });
     const segment = cur.body.slice(start, end);
     const p = rewritePrompt(ctx, data.style, { before: cur.body.slice(Math.max(0, start - REWRITE_SURROUND), start), segment, after: cur.body.slice(end, end + REWRITE_SURROUND), instruction: req.instruction });
-    const r = await callStructured({ project: data.project, runId, kind: "write", step: "rewrite", ...p, useCache: false, signal });
-    const replacement = r.data.body.trim();
-    const body = cur.body.slice(0, start) + replacement + cur.body.slice(end);
+    const r = await callStructured({ project: data.project, runId, kind: "write", step: "rewrite", ...p, useCache: false, signal, prefer: (d) => rewriteBreakIssue(cur.body, start, end, d.body) });
+    const { replacement, body } = replaceSegment(cur.body, start, end, r.data.body);
+    const before = countSceneBreaks(cur.body);
+    const after = countSceneBreaks(body);
+    const detail = after !== before ? `씬 구분선 수가 바뀌었습니다 (장 전체 ${before}개 → ${after}개). 채택한 뒤 원고에서 ＊ 줄을 확인해 주세요` : undefined;
     // 채택 전에는 현재 원고를 바꾸지 않는다 → 새 버전만 만든다
     const m = createManuscript(
       {
@@ -219,7 +221,7 @@ async function runRewrite(projectId: string, runId: string, ch: Chapter, cur: Ma
       false,
     );
     emit(runId, { type: "partial", data: { manuscript: { id: m.id, chapterId: ch.id, version: m.version, charCount: m.charCount, current: false }, rewrite: { baseId: cur.id, start, end, replacement, note: r.data.summary } } });
-    emit(runId, { type: "step", data: { step: "rewrite", status: "done", chapterId: ch.id, chapterNo: ctx.chapterNo } });
+    emit(runId, { type: "step", data: { step: "rewrite", status: "done", chapterId: ch.id, chapterNo: ctx.chapterNo, detail } });
     emit(runId, { type: "done", data: { projectId } });
   } catch (e) {
     const err = e instanceof AiError ? e : new AiError("INTERNAL", (e as Error).message);

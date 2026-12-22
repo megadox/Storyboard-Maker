@@ -189,6 +189,36 @@ describe("집필 작업 (A17·A18)", () => {
     });
   });
 
+  describe("구간 다시 쓰기의 씬 구분선 검사", () => {
+    async function run(mode: string | null) {
+      const { p, chapters } = setup();
+      for (const title of ["하나", "둘", "셋"]) addScene(p.id, chapters[0].id, { title });
+      await write(p.id, { chapterIds: [chapters[0].id] });
+      const cur = getCurrentManuscript(chapters[0].id)!;
+      expect(countSceneBreaks(cur.body)).toBe(2);
+      if (mode) process.env.MOCK_BREAKS = mode;
+      const { runId } = startRewrite(chapters[0].id, { instruction: "", range: { start: 0, end: cur.body.length }, baseVersionId: cur.id });
+      const history = await waitForRun(runId);
+      expect(history.find((e) => e.type === "error")).toBeUndefined();
+      const newest = listChapterVersions(chapters[0].id)[0];
+      const body = listProjectManuscripts(p.id).find((m) => m.id === newest.id)!.body;
+      return { job: listRunJobs(runId).find((j) => j.step === "rewrite")!, breaks: countSceneBreaks(body), last: stepEvents(history).at(-1)! };
+    }
+    it("구분선을 지키면 한 번에 끝난다", async () => {
+      const { job, breaks, last } = await run(null);
+      expect([job.attempts, breaks, last.detail]).toEqual([1, 2, undefined]);
+    });
+    it("빠뜨리면 자동으로 다시 쓴다", async () => {
+      const { job, breaks } = await run("once");
+      expect([job.attempts, breaks]).toEqual([2, 2]);
+    });
+    it("끝까지 안 맞으면 새 버전은 남기고 알린다", async () => {
+      const { job, breaks, last } = await run("always");
+      expect([job.attempts, breaks]).toEqual([3, 0]);
+      expect(last.detail).toContain("2개 → 0개");
+    });
+  });
+
   it("AC5: 깨진 JSON 재시도(attempts=2), 계속 실패하면 그 장에서 멈추고 재요청 시 이어진다", async () => {
     const { p, chapters } = setup();
     process.env.MOCK_FAIL_STEP = "write";

@@ -43,6 +43,11 @@ export function ManuscriptView({ ws, chapterId, onSelectChapter, onOpenPlot }: {
   }
 
   const progressDone = Object.values(ms.run.progress).filter((p) => p.status !== "running" && p.status !== "failed").length;
+  /** 끝난 장의 알림: 분량 초과, 씬 구분선 불일치 등 */
+  const notices = chapters.flatMap((c, i) => {
+    const st = ms.run.progress[c.id];
+    return st?.detail && st.status !== "running" && st.status !== "failed" && st.status !== "skipped" ? [{ id: c.id, text: `${i + 1}장: ${st.detail}` }] : [];
+  });
   const writingState = writingId ? ms.run.progress[writingId] : null;
   const writingNo = writingId ? chapters.findIndex((c) => c.id === writingId) + 1 : 0;
 
@@ -79,6 +84,15 @@ export function ManuscriptView({ ws, chapterId, onSelectChapter, onOpenPlot }: {
           </button>
         </div>
       </div>
+      {notices.length > 0 && (
+        <div role="status" className="flex items-start gap-3 border-b border-warn-line bg-warn-bg px-5 py-2 text-[13px] text-warn">
+          <ul className="m-0 list-none p-0">
+            {notices.map((n) => (
+              <li key={n.id}>{n.text}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {(ms.error || ms.run.error || ms.run.summary) && (
         <div role="alert" className={`flex items-center gap-3 border-b px-5 py-2 text-[13px] ${ms.run.summary && !ms.run.error && !ms.error ? "border-accent-line bg-accent-softer text-accent-ink" : "border-warn-line bg-warn-bg text-warn"}`}>
           {ms.error ??
@@ -514,7 +528,7 @@ function ChapterPane({
         <RewritePreview
           original={text.slice(rewrite.start, rewrite.end)}
           replacement={rewrite.replacement}
-          note={rewrite.note}
+          note={[rewrite.note, ms.run.progress[chapter.id]?.detail].filter(Boolean).join(" — ")}
           onDiscard={() => ms.actions.clearRunResult()}
           onAdopt={async () => {
             await ms.actions.setCurrent(rewrite.manuscriptId);
